@@ -466,6 +466,11 @@ def main():
             carb.log_warn(f"[USV] Takip kamerası ayarlanamadı: {e}")
 
     waves = WaveField(hs=args.hs, tp=args.tp, direction_deg=args.wave_dir, seed=args.seed)
+    # ROS köprüsünün LiDAR su süzgeci aynı dalga alanını kurabilsin diye
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sim_env.json"), "w") as f:
+        json.dump(dict(hs=args.hs, tp=args.tp, wave_dir=args.wave_dir, seed=args.seed,
+                       water_animated=not args.headless, floor_z=-0.7 * args.hs - 0.01), f)
     dyn = USVDynamics(P, waves, wind_speed=args.wind, wind_dir_deg=args.wind_dir,
                       current_speed=args.current, current_dir_deg=args.current_dir)
     ctrl = Controls(args.autopilot or (args.headless and not args.ros))

@@ -13,3 +13,4 @@ run*.csv
 .DS_Store
 _isaac_ref/
 _ref2/
+sim_env.json

@@ -155,3 +155,49 @@ class SensorModel:
 
     def velocity_enu(self, s):
         return tuple(np.array(s["v_world"]) + self.rng.normal(0, self.vel_sigma, 3))
+
+
+# ---------------------------------------------------------------------------------------------------
+# LiDAR su dönüşü süzgeci
+# ---------------------------------------------------------------------------------------------------
+class WaterReturnFilter:
+    """Isaac RTX LiDAR su yüzeyini katı bir yüzey gibi görür; gerçek Airy'de durgun/az dalgalı sudan
+    (905 nm: soğurma + aynasal yansıma) neredeyse hiç dönüş gelmez. Bag'de (lidar_multiple) taramada
+    ~3900 sahne noktasına karşılık su seviyesine yakın < ~200 nokta var.
+
+    Bu süzgeç her noktayı dünya çerçevesine taşır, simülasyondaki dalga yüksekliğini (aynı WaveField,
+    aynı tohum) o noktada hesaplar ve yüzeyin `margin` kadar üstüne kadar olan noktaları atar;
+    `keep_fraction` kadarını rastgele bırakır (gerçekteki seyrek su dönüşleri)."""
+
+    def __init__(self, env, margin=0.05, keep_fraction=0.008, seed=3):
+        from usv_physics import WaveField
+
+        self.animated = bool(env.get("water_animated", True))
+        self.waves = WaveField(hs=env["hs"], tp=env["tp"], direction_deg=env["wave_dir"], seed=env["seed"])
+        self.floor_z = float(env.get("floor_z", -1e9))
+        self.margin = margin
+        self.keep = keep_fraction
+        self.rng = np.random.default_rng(seed)
+        t_rs, q_rs = next((xyz, q) for p, c, xyz, q in STATIC_TF if p == "base_link" and c == "rslidar")
+        self.t_rs = np.array(t_rs)
+        self.R_rs = rot_wxyz((q_rs[3], q_rs[0], q_rs[1], q_rs[2]))
+
+    def mask(self, pts_rslidar, base_pos_world, base_quat_wxyz, t):
+        """pts_rslidar: (N,3) sensör çerçevesinde. base_pos_world: base_link konumu (sim dünya z'si, datum'suz).
+        Döndürür: tutulacak noktalar için bool maske."""
+        p = pts_rslidar @ self.R_rs.T + self.t_rs
+        w = p @ rot_wxyz(base_quat_wxyz).T + np.asarray(base_pos_world)
+        eta = self.waves.elevation(w[:, 0], w[:, 1], t) if self.animated else np.zeros(len(w))
+        surface = np.maximum(eta, self.floor_z)
+        water = w[:, 2] < surface + self.margin
+        return ~water | (self.rng.random(len(w)) < self.keep)
+
+
+def load_sim_env(path):
+    import json
+
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None

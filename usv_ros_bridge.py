@@ -27,9 +27,15 @@ Parametreler (--ros-args -p ad:=değer):
     max_rate (400.0)        yüksek hızlı topic'lerin üst sınırı [Hz] (odom, imu, tf, gnss_pose, filter/*)
     datum_lat/lon/alt       ENU orijini (varsayılan: parkur orijini = bag'deki test alanı)
     sim_host, state_port (47001), cmd_port (47002)
+    lidar_filter (true)     /rslidar_points_raw (Isaac) -> su dönüşlerini ayıkla -> /rslidar_points
+    water_margin (0.05)     dalga yüzeyinin bu kadar üstüne kadar olan noktalar su sayılır [m]
+    water_keep (0.008)      su noktalarının rastgele bırakılan oranı (gerçekteki seyrek dönüşler)
+    sim_env (sim_env.json)  usv_sim.py'nin yazdığı dalga parametreleri
 """
 import os
 import sys
+
+import numpy as np
 
 import rclpy
 from rclpy.node import Node
@@ -40,7 +46,7 @@ from geometry_msgs.msg import (PoseStamped, QuaternionStamped, TransformStamped,
                                Vector3Stamped)
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
-from sensor_msgs.msg import Imu, Joy, NavSatFix, NavSatStatus
+from sensor_msgs.msg import Imu, Joy, NavSatFix, NavSatStatus, PointCloud2
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,6 +99,23 @@ class UsvRosBridge(Node):
             self.static_tf.sendTransform([self._tf(parent, child, xyz, q_xyzw, Time())
                                           for parent, child, xyz, q_xyzw in bc.STATIC_TF])
 
+        # LiDAR su süzgeci (Isaac -> /rslidar_points_raw, burada -> /rslidar_points)
+        self.last_state = None
+        self.water = None
+        self.n_cloud = [0, 0, 0]          # mesaj, giren nokta, çıkan nokta
+        if p("lidar_filter", True).value:
+            here = os.path.dirname(os.path.abspath(__file__))
+            self.env_path = os.path.join(here, p("sim_env", "sim_env.json").value)
+            self.water_margin = float(p("water_margin", 0.05).value)
+            self.water_keep = float(p("water_keep", 0.008).value)
+            sensor_qos = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=5,
+                                    reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE)
+            self.pub_cloud = P(PointCloud2, "/rslidar_points",
+                               QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=5,
+                                          reliability=ReliabilityPolicy.RELIABLE,
+                                          durability=DurabilityPolicy.VOLATILE))
+            self.create_subscription(PointCloud2, "/rslidar_points_raw", self.on_cloud, sensor_qos)
+
         for topic in ("/gnc/ap_joy_auto", "/gnc/ap_joy_manual"):
             self.create_subscription(Joy, topic, self.on_joy, qos)
 
@@ -140,11 +163,55 @@ class UsvRosBridge(Node):
         self.link.send_cmd(left, right)
         self.n_joy += 1
 
+    # ------------------------------------------------------------------ LiDAR su süzgeci
+    def on_cloud(self, msg):
+        s = self.last_state
+        if s is None:
+            return
+        try:
+            mt = os.path.getmtime(self.env_path)
+        except OSError:
+            mt = None
+        if self.water is None or mt != self.water_env_t:      # sim yeniden başlarsa dosya değişir
+            env = bc.load_sim_env(self.env_path)
+            if env is None:
+                self.get_logger().warn(f"{self.env_path} yok; LiDAR süzülmeden aktarılıyor", throttle_duration_sec=5.0)
+                self.pub_cloud.publish(msg)
+                return
+            if self.water is None:
+                self.get_logger().info(f"LiDAR su süzgeci: Hs={env['hs']} m, pay={self.water_margin} m, "
+                                       f"bırakılan oran={self.water_keep}")
+            self.water = bc.WaterReturnFilter(env, self.water_margin, self.water_keep)
+            self.water_env_t = mt
+        n = msg.width * msg.height
+        if n == 0:
+            self.pub_cloud.publish(msg)
+            return
+        off = {f.name: f.offset for f in msg.fields}
+        raw = np.frombuffer(msg.data, dtype=np.uint8).reshape(n, msg.point_step)
+        xyz = np.stack([raw[:, off[k]:off[k] + 4].copy().view(np.float32).ravel() for k in "xyz"], -1)
+        keep = self.water.mask(xyz.astype(np.float64), s["pos"], s["quat"], s["t"])
+        out = PointCloud2()
+        out.header = msg.header
+        out.height = 1
+        out.width = int(keep.sum())
+        out.fields = msg.fields
+        out.is_bigendian = msg.is_bigendian
+        out.point_step = msg.point_step
+        out.row_step = msg.point_step * out.width
+        out.is_dense = msg.is_dense
+        out.data = raw[keep].tobytes()
+        self.pub_cloud.publish(out)
+        self.n_cloud[0] += 1
+        self.n_cloud[1] += n
+        self.n_cloud[2] += out.width
+
     # ------------------------------------------------------------------ çıkış: sim -> ROS
     def tick(self):
         states = self.link.recv_states()
         if not states:
             return
+        self.last_state = states[-1]
         for s in states:
             self.n_state += 1
             t = s["t"]
@@ -237,6 +304,11 @@ class UsvRosBridge(Node):
                                ("" if self.n_state else " — Isaac Sim 'python usv_sim.py --ros' ile çalışıyor mu?"))
         self.n_state = 0
         self.n_joy = 0
+        if self.n_cloud[0]:
+            m, a, b = self.n_cloud
+            self.get_logger().info(f"LiDAR: {m} tarama, ortalama {a / m:.0f} -> {b / m:.0f} nokta "
+                                   f"(su ayıklandı: %{100 * (1 - b / max(a, 1)):.0f})")
+            self.n_cloud = [0, 0, 0]
 
 
 def main():

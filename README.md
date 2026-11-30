@@ -235,7 +235,7 @@ rviz2                                            # Fixed frame: odom, PointCloud
 Notlar:
 - Sensör zaman damgaları Isaac'in simülasyon saatinden, `/clock` köprüden gelir; ikisi de aynı fizik adımı toplamıdır. Tüm düğümler `use_sim_time:=true` ile çalışmalı.
 - LiDAR kendi teknesini de görür (gerçekteki gibi); detektörün gövde kutusu filtresi bunu ayıklamalı.
-- **Su LiDAR'a dönüş vermez.** Gerçek bag'de (`lidar_multiple`) taramada ~6200 nokta var: ~2260'ı 1 m içinde (kendi tekne), ~3900'ü sahne; su düzleminden belirgin dönüş yok. Bunu taklit etmek için sahnedeki malzemelere SimReady non-visual tabanları atanır (su = `water`, dubalar = `plastic`, gövde = `fiberglass`, kıyı = `stone`). Karşılaştırma için: `ros2 topic echo /rslidar_points --field width`. Suyu yine görmek isterseniz `--lidar-water-visible`.
+- **Su dönüşleri ayıklanır.** Gerçek bag'de (`lidar_multiple`) taramada ~6200 nokta var: ~2260'ı 1 m içinde (kendi tekne), ~3900'ü sahne; su düzleminden belirgin dönüş yok (< ~200 nokta). Isaac'in RTX LiDAR'ı ise suyu katı yüzey gibi görüp taramada 25–30 bin nokta üretir (malzeme ataması bunu değiştirmedi). Bu yüzden Isaac bulutu `/rslidar_points_raw`'a yayınlar; köprü her noktayı dünya çerçevesine taşır, simülasyondaki dalga yüksekliğini (aynı `WaveField`, `sim_env.json`) o noktada hesaplar, yüzeyin 5 cm üstüne kadar olanları atar, %0.8'ini bırakır ve `/rslidar_points` olarak yayınlar. Çevrimdışı testte su noktalarının %99'u atıldı, duba noktalarının %97'si kaldı. Ayar: `--ros-args -p water_margin:=0.05 -p water_keep:=0.008`; kapatmak için `-p lidar_filter:=false`. Köprü 5 sn'de bir `LiDAR: … nokta (su ayıklandı: %…)` yazar.
 - Airy için hazır Isaac profili olmadığından tarama deseni veri sayfasından kurulmuştur (eşit aralıklı 96 kanal). Gerçek kanal açıları ve yoğunluk eğrisi kalibrasyon dosyasından alınırsa `usv_sensors.py` içindeki `AIRY` / `_airy_attributes()` güncellenebilir.
 
 ## Sistem tanımlamayı yeniden çalıştırma
@@ -263,7 +263,8 @@ python3 sysid/identify.py --train ~/Documents/bags/otonom_test2_export \
 | Köprü "0 durum paketi" diyor | Simülasyon `--ros` ile çalışmıyor, ya da portlar farklı. |
 | Mod `ROS-bekliyor` kalıyor | Joy gelmiyor: `ros2 topic hz /gnc/ap_joy_auto`; GNC AUTO modda mı? |
 | Nav2 zaman hatası / TF extrapolation | Düğümler `use_sim_time:=true` ile başlatılmalı. |
-| `/rslidar_points` yok | Simülasyon `./run_sensors.sh` ile mi başladı? Terminalde `[USV] Airy 96 LiDAR` satırı görünmeli. `ROS_DOMAIN_ID` iki tarafta aynı olmalı. |
+| `/rslidar_points` yok | Köprü çalışıyor mu? (Su süzgeci köprüde; Isaac yalnızca `/rslidar_points_raw` yayınlar.) |
+| `/rslidar_points_raw` yok | Simülasyon `./run_sensors.sh` ile mi başladı? Terminalde `[USV] Airy 96 LiDAR` satırı görünmeli. `ROS_DOMAIN_ID` iki tarafta aynı olmalı. |
 | Sensörlü açılışta `libros` / `rclpy` / sembol hatası | Terminal 1'de `/opt/ros/humble` source edilmiş: yeni bir terminal açıp yalnızca `./run_sensors.sh` çalıştırın. |
 | Sensörlerle simülasyon yavaş | `--sensors lidar` ya da `--zed-frame-skip 3`. |
 | Köprüde `rclpy` hatası | Köprüyü isaacsim-env içinde değil, `source /opt/ros/humble/setup.bash` yapılmış ayrı terminalde çalıştırın. |

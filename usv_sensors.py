@@ -194,10 +194,10 @@ def setup(stage, base_link_path, lidar=True, zed=True, zed_frame_skip=1, water_v
         lpath, _ = build_airy(stage, base_link_path)
         create_ros2_rtx_lidar_graph(Ros2RtxLidarGraphConfig(
             graph_path="/Graph/ROS_Airy96", lidar_prim=lpath, frame_id="rslidar",
-            publish_laser_scan=False, publish_point_cloud=True, point_cloud_topic="/rslidar_points",
+            publish_laser_scan=False, publish_point_cloud=True, point_cloud_topic="/rslidar_points_raw",
             metadata={"Intensity"}))
         out["lidar"] = lpath
-        print(f"[USV] Airy 96 LiDAR: {lpath} -> /rslidar_points (frame rslidar, {AIRY['hz']} Hz, "
+        print(f"[USV] Airy 96 LiDAR: {lpath} -> /rslidar_points_raw (köprü su dönüşlerini ayıklayıp /rslidar_points yayınlar; frame rslidar, {AIRY['hz']} Hz, "
               f"{AIRY['channels']} kanal, 0-90°, {AIRY['far']:.0f} m)")
     if zed:
         cpath = build_zed(stage, base_link_path)
