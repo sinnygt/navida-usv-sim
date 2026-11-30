@@ -92,6 +92,44 @@ def _airy_attributes():
     ]
 
 
+# --- LiDAR malzemeleri (SimReady non-visual) ------------------------------------------------------
+# Gerçek bag (lidar_multiple, 29 tarama): sahneden ~3900 nokta/tarama, su yüzeyinden belirgin dönüş YOK
+# (yükseklik dağılımında su düzlemi tepesi görülmüyor; düşük noktalar < %5). 905 nm'de su ışığı soğurur ve
+# aynasal yansıtır -> "water" taban malzemesi bu davranışı verir. Diğer malzemeler gerçek karşılıklarına eşlenir.
+NONVISUAL_SETTING = "/rtx/materialDb/nonVisualMaterialCSV/enabled"
+_NV_PREFIX = "omni:simready:nonvisual"
+_NV_MAP = [  # (malzeme adı parçası, taban)
+    ("Water", "water"), ("Land", "stone"),
+    ("Steel", "steel"), ("Frame", "aluminum"), ("Motor", "plastic"), ("Black", "plastic"),
+    ("NavyHull", "fiberglass"), ("Hull", "fiberglass"), ("WhiteBody", "fiberglass"), ("Hatch", "fiberglass"),
+    ("Buoy", "plastic"), ("Target", "plastic"), ("Sausage", "plastic"), ("Latch", "plastic"),
+]
+
+
+def enable_nonvisual_materials():
+    """Sahne kurulmadan ÖNCE çağrılmalı (RTX malzeme veritabanı bu ayarı okur)."""
+    carb.settings.get_settings().set(NONVISUAL_SETTING, True)
+
+
+def apply_nonvisual_materials(stage, water_visible=False):
+    """/World/Looks altındaki tüm malzemelere non-visual taban/kaplama yazar. Döndürür: {yol: taban}."""
+    from pxr import Usd, UsdShade
+
+    out = {}
+    for prim in Usd.PrimRange(stage.GetPrimAtPath("/World/Looks")):
+        if not prim.IsA(UsdShade.Material):
+            continue
+        name = prim.GetName()
+        base = next((b for key, b in _NV_MAP if key in name), "plastic")
+        if base == "water" and water_visible:
+            base = "concrete"                       # hata ayıklama: suyu LiDAR'a görünür yap
+        _set(prim, f"{_NV_PREFIX}:base", base, Sdf.ValueTypeNames.Token)
+        _set(prim, f"{_NV_PREFIX}:coating", "paint" if base == "fiberglass" else "none", Sdf.ValueTypeNames.Token)
+        _set(prim, f"{_NV_PREFIX}:attributes", Vt.TokenArray([]), Sdf.ValueTypeNames.TokenArray)
+        out[str(prim.GetPath())] = base
+    return out
+
+
 def _enable_ros_extensions():
     mgr = __import__("omni.kit.app", fromlist=["get_app"]).get_app().get_extension_manager()
     for ext in ("isaacsim.sensors.experimental.rtx", "isaacsim.ros2.bridge"):
@@ -142,9 +180,13 @@ def _tune_camera_graph(graph_path, width, height, frame_skip):
                 og.Controller.attribute(name, node).set(val)
 
 
-def setup(stage, base_link_path, lidar=True, zed=True, zed_frame_skip=1):
+def setup(stage, base_link_path, lidar=True, zed=True, zed_frame_skip=1, water_visible=False):
     """Sensörleri kurar ve ROS 2 graph'larını oluşturur. timeline.play() ÖNCESİ çağrılmalı."""
     _enable_ros_extensions()
+    if lidar:
+        enable_nonvisual_materials()
+        m = apply_nonvisual_materials(stage, water_visible)
+        print(f"[USV] LiDAR malzemeleri: {len(m)} malzeme; su = {'GÖRÜNÜR (hata ayıklama)' if water_visible else 'water (dönüş yok denecek kadar az)'}")
     from isaacsim.ros2.nodes import (Ros2CameraGraphConfig, Ros2RtxLidarGraphConfig, create_ros2_camera_graph,
                                      create_ros2_rtx_lidar_graph)
     out = {}

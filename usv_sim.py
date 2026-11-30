@@ -63,6 +63,8 @@ parser.add_argument("--ros-timeout", type=float, default=0.5,
 parser.add_argument("--sensors", default="none", choices=["none", "lidar", "zed", "all"],
                     help="RTX sensörleri + Isaac'in ROS 2 yayını: Airy 96 -> /rslidar_points, ZED 1 -> /zed_node/... "
                          "(ROS ortam değişkenleri gerekir: ./run_sensors.sh ile başlat)")
+parser.add_argument("--lidar-water-visible", action="store_true",
+                    help="hata ayıklama: su yüzeyini LiDAR'a yansıtıcı yap (varsayılan: gerçek gibi neredeyse hiç dönüş yok)")
 parser.add_argument("--zed-frame-skip", type=int, default=1,
                     help="ZED yayınında atlanan kare sayısı (1 = her iki kareden biri)")
 args, _ = parser.parse_known_args()
@@ -80,6 +82,9 @@ except ImportError:  # eski sürümler
     from omni.isaac.kit import SimulationApp
 
 simulation_app = SimulationApp({"headless": args.headless, "width": 1600, "height": 900})
+if args.sensors in ("lidar", "all"):
+    import carb.settings as _cs   # LiDAR non-visual malzemeleri: sahne kurulmadan önce açılmalı
+    _cs.get_settings().set("/rtx/materialDb/nonVisualMaterialCSV/enabled", True)
 
 # --- SimulationApp'ten SONRA içe aktarılmalı ---
 import numpy as np
@@ -450,7 +455,7 @@ def main():
         import usv_sensors
         bl = _xform_child(stage, f"{USV_PATH}/base_link", getattr(P, "base_link_offset", (0.0, 0.0, 0.0)))
         usv_sensors.setup(stage, bl, lidar=args.sensors in ("lidar", "all"), zed=args.sensors in ("zed", "all"),
-                          zed_frame_skip=args.zed_frame_skip)
+                          zed_frame_skip=args.zed_frame_skip, water_visible=args.lidar_water_visible)
         simulation_app.update()
 
     if not args.headless:

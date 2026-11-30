@@ -235,6 +235,7 @@ rviz2                                            # Fixed frame: odom, PointCloud
 Notlar:
 - Sensör zaman damgaları Isaac'in simülasyon saatinden, `/clock` köprüden gelir; ikisi de aynı fizik adımı toplamıdır. Tüm düğümler `use_sim_time:=true` ile çalışmalı.
 - LiDAR kendi teknesini de görür (gerçekteki gibi); detektörün gövde kutusu filtresi bunu ayıklamalı.
+- **Su LiDAR'a dönüş vermez.** Gerçek bag'de (`lidar_multiple`) taramada ~6200 nokta var: ~2260'ı 1 m içinde (kendi tekne), ~3900'ü sahne; su düzleminden belirgin dönüş yok. Bunu taklit etmek için sahnedeki malzemelere SimReady non-visual tabanları atanır (su = `water`, dubalar = `plastic`, gövde = `fiberglass`, kıyı = `stone`). Karşılaştırma için: `ros2 topic echo /rslidar_points --field width`. Suyu yine görmek isterseniz `--lidar-water-visible`.
 - Airy için hazır Isaac profili olmadığından tarama deseni veri sayfasından kurulmuştur (eşit aralıklı 96 kanal). Gerçek kanal açıları ve yoğunluk eğrisi kalibrasyon dosyasından alınırsa `usv_sensors.py` içindeki `AIRY` / `_airy_attributes()` güncellenebilir.
 
 ## Sistem tanımlamayı yeniden çalıştırma

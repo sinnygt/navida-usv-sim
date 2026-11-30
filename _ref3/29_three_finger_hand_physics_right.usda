@@ -1,0 +1,586 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (0, 0, 500)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (0.15780764186482588, 0.28001206989251537, 0.240328169030635)
+                double3 target = (0.05827555493349519, -0.08248648747167997, -0.06277796286013346)
+            }
+            dictionary Right = {
+                double3 position = (-500, 0, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 500, 0)
+                double radius = 5
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+        dictionary omni_layer = {
+            string authoring_layer = "./three_finger_hand_physics_right.usd"
+            dictionary locked = {
+            }
+            dictionary muteness = {
+            }
+        }
+        dictionary renderSettings = {
+        }
+    }
+    defaultPrim = "right_hand"
+    endTimeCode = 0
+    metersPerUnit = 1
+    startTimeCode = -1
+    subLayers = [
+        @./three_finger_hand_base_right.usda@
+    ]
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+def PhysicsScene "physicsScene" (
+    prepend apiSchemas = ["PhysxSceneAPI"]
+)
+{
+    vector3f physics:gravityDirection = (0, 0, -1)
+    float physics:gravityMagnitude = 9.81
+    uniform token physxScene:broadphaseType = "MBP"
+    bool physxScene:enableCCD = 1
+    bool physxScene:enableGPUDynamics = 0
+    bool physxScene:enableStabilization = 1
+    uniform token physxScene:solverType = "TGS"
+}
+
+over "colliders"
+{
+    over "right_wrist_yaw_link" (
+        active = false
+    )
+    {
+        over "right_hand_palm_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxTriangleMeshCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+            }
+        }
+    }
+
+    over "right_hand_index_0_link"
+    {
+        over "right_hand_index_0_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+        }
+    }
+
+    over "right_hand_index_1_link"
+    {
+        over "right_hand_index_1_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+        }
+    }
+
+    over "right_hand_middle_0_link"
+    {
+        over "right_hand_middle_0_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+        }
+    }
+
+    over "right_hand_middle_1_link"
+    {
+        over "right_hand_middle_1_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+        }
+    }
+
+    over "right_hand_thumb_0_link"
+    {
+        over "right_hand_thumb_0_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+        }
+    }
+
+    over "right_hand_thumb_1_link"
+    {
+        over "mesh_0"
+        {
+            over "box" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+            }
+        }
+    }
+
+    over "right_hand_thumb_2_link"
+    {
+        over "right_hand_thumb_2_link"
+        {
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+        }
+    }
+
+    def PhysicsCollisionGroup "robotCollisionGroup"
+    {
+        prepend rel collection:colliders:includes = </right_hand>
+    }
+
+    def PhysicsCollisionGroup "collidersCollisionGroup"
+    {
+        prepend rel collection:colliders:includes = </colliders>
+        prepend rel physics:filteredGroups = </colliders/robotCollisionGroup>
+    }
+
+    def Xform "right_hand_palm_link"
+    {
+        def Xform "right_hand_palm_link" (
+            prepend references = </meshes/right_hand_palm_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxTriangleMeshCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxConvexHullCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+            }
+        }
+    }
+}
+
+def "Render" (
+    hide_in_stage_window = true
+    no_delete = true
+)
+{
+    def "OmniverseKit"
+    {
+        def "HydraTextures" (
+            hide_in_stage_window = true
+            no_delete = true
+        )
+        {
+            def RenderProduct "omni_kit_widget_viewport_ViewportTexture_0" (
+                prepend apiSchemas = ["OmniRtxSettingsCommonAdvancedAPI_1", "OmniRtxSettingsRtAdvancedAPI_1", "OmniRtxSettingsPtAdvancedAPI_1", "OmniRtxPostColorGradingAPI_1", "OmniRtxPostChromaticAberrationAPI_1", "OmniRtxPostBloomPhysicalAPI_1", "OmniRtxPostMatteObjectAPI_1", "OmniRtxPostCompositingAPI_1", "OmniRtxPostDofAPI_1", "OmniRtxPostMotionBlurAPI_1", "OmniRtxPostTvNoiseAPI_1", "OmniRtxPostTonemapIrayReinhardAPI_1", "OmniRtxPostDebugSettingsAPI_1", "OmniRtxDebugSettingsAPI_1"]
+                hide_in_stage_window = true
+                no_delete = true
+            )
+            {
+                rel camera = </OmniverseKit_Persp>
+                token omni:rtx:background:source:texture:textureMode = "repeatMirrored"
+                token omni:rtx:background:source:type = "domeLight"
+                bool omni:rtx:dlss:frameGeneration = 0
+                bool omni:rtx:material:db:nonVisualMaterialCSV:enabled = 0
+                string omni:rtx:material:db:rtSensorNameToIdMap = "DefaultMaterial:0;AsphaltStandardMaterial:1;AsphaltWeatheredMaterial:2;VegetationGrassMaterial:3;WaterStandardMaterial:4;GlassStandardMaterial:5;FiberGlassMaterial:6;MetalAlloyMaterial:7;MetalAluminumMaterial:8;MetalAluminumOxidizedMaterial:9;PlasticStandardMaterial:10;RetroMarkingsMaterial:11;RetroSignMaterial:12;RubberStandardMaterial:13;SoilClayMaterial:14;ConcreteRoughMaterial:15;ConcreteSmoothMaterial:16;OakTreeBarkMaterial:17;FabricStandardMaterial:18;PlexiGlassStandardMaterial:19;MetalSilverMaterial:20"
+                bool omni:rtx:material:db:syncLoads = 1
+                token omni:rtx:post:dlss:execMode = "performance"
+                bool omni:rtx:post:registeredCompositing:invertColorCorrection = 1
+                bool omni:rtx:post:registeredCompositing:invertToneMap = 1
+                bool omni:rtx:pt:lightcache:cached:dontResolveConflicts = 1
+                int omni:rtx:pt:maxSamplesPerLaunch = 2073600
+                int omni:rtx:pt:mgpu:maxPixelsPerRegionExponent = 12
+                color3f omni:rtx:rt:ambientLight:color = (0.1, 0.1, 0.1)
+                bool omni:rtx:rt:demoire = 0
+                bool omni:rtx:rt:lightcache:spatialCache:dontResolveConflicts = 1
+                bool omni:rtx:scene:hydra:materialSyncLoads = 1
+                bool omni:rtx:scene:hydra:mdlMaterialWarmup = 1
+                uint omni:rtx:viewTile:limit = 4294967295
+                rel orderedVars = </Render/Vars/LdrColor>
+                custom bool overrideClipRange = 0
+                uniform int2 resolution = (1280, 720)
+            }
+        }
+    }
+
+    def RenderSettings "OmniverseGlobalRenderSettings" (
+        prepend apiSchemas = ["OmniRtxSettingsGlobalRtAdvancedAPI_1", "OmniRtxSettingsGlobalPtAdvancedAPI_1"]
+        no_delete = true
+    )
+    {
+        rel products = </Render/OmniverseKit/HydraTextures/omni_kit_widget_viewport_ViewportTexture_0>
+    }
+
+    def "Vars"
+    {
+        def RenderVar "LdrColor" (
+            hide_in_stage_window = true
+            no_delete = true
+        )
+        {
+            uniform string sourceName = "LdrColor"
+        }
+    }
+}
+
+over "right_hand" (
+    active = true
+)
+{
+    token visibility = "inherited"
+
+    over "right_hand_index_0_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.035474356, -0.0008278877, 0.0003808996)
+        float3 physics:diagonalInertia = (0.000005966595, 0.000012851362, 0.000012290217)
+        float physics:mass = 0.0588507
+        quatf physics:principalAxes = (0.9836343, -0.17513436, -0.014052318, -0.03992575)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_index_0_link>
+        )
+        {
+        }
+    }
+
+    over "right_hand_index_1_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.026281929, -0.0017173524, -0.00010778879)
+        float3 physics:diagonalInertia = (0.0000015349523, 0.000004613143, 0.0000038664534)
+        float physics:mass = 0.02030626
+        quatf physics:principalAxes = (0.9999555, 0.005296152, -0.0055174306, -0.005544547)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_index_1_link>
+        )
+        {
+        }
+    }
+
+    over "right_hand_middle_0_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.035474356, -0.0008278877, 0.0003808996)
+        float3 physics:diagonalInertia = (0.000005966595, 0.000012851362, 0.000012290217)
+        float physics:mass = 0.0588507
+        quatf physics:principalAxes = (0.9836343, -0.17513436, -0.014052318, -0.03992575)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_middle_0_link>
+        )
+        {
+        }
+    }
+
+    over "right_hand_middle_1_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.026281929, -0.0017173524, -0.00010778879)
+        float3 physics:diagonalInertia = (0.0000015349523, 0.000004613143, 0.0000038664534)
+        float physics:mass = 0.02030626
+        quatf physics:principalAxes = (0.9999555, 0.005296152, -0.0055174306, -0.005544547)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_middle_1_link>
+        )
+        {
+        }
+    }
+
+    over "right_hand_thumb_0_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (-0.0008842458, 0.008634071, 0.00094429334)
+        float3 physics:diagonalInertia = (0.000016005766, 0.000014374107, 0.000016546046)
+        float physics:mass = 0.08623657
+        quatf physics:principalAxes = (0.9830572, -0.12108061, 0.12389836, -0.059893306)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_thumb_0_link>
+        )
+        {
+        }
+    }
+
+    over "right_hand_thumb_1_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (-0.0008278877, 0.035474356, -0.0003808996)
+        float3 physics:diagonalInertia = (0.000012851362, 0.000005966595, 0.000012290217)
+        float physics:mass = 0.0588507
+        quatf physics:principalAxes = (0.9836343, -0.014052316, -0.17513436, 0.039925754)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_thumb_1_link>
+        )
+        {
+        }
+    }
+
+    over "right_hand_thumb_2_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (-0.0017173524, 0.026281929, 0.00010778879)
+        float3 physics:diagonalInertia = (0.000004613143, 0.0000015349523, 0.0000038664534)
+        float physics:mass = 0.02030626
+        quatf physics:principalAxes = (0.9999555, -0.00551743, 0.0052961498, 0.005544548)
+
+        def Xform "collisions" (
+            instanceable = true
+            prepend references = </colliders/right_hand_thumb_2_link>
+        )
+        {
+        }
+    }
+
+    over "joints"
+    {
+        def PhysicsRevoluteJoint "right_hand_index_0_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.00045640484
+            float drive:angular:physics:maxForce = 1.4
+            float drive:angular:physics:stiffness = 1.1410121
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </right_hand/right_hand_palm_link>
+            rel physics:body1 = </right_hand/right_hand_index_0_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.0018256194
+            point3f physics:localPos0 = (0.07770243, -0.0015754462, 0.028493725)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 90
+            float physxJoint:maxJointVelocity = 687.5493
+        }
+
+        def PhysicsRevoluteJoint "right_hand_index_1_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.000038823528
+            float drive:angular:physics:maxForce = 1.4
+            float drive:angular:physics:stiffness = 0.09705882
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </right_hand/right_hand_index_0_link>
+            rel physics:body1 = </right_hand/right_hand_index_1_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.00015529411
+            point3f physics:localPos0 = (0.0458, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 99.99999
+            float physxJoint:maxJointVelocity = 687.5493
+        }
+
+        def PhysicsRevoluteJoint "right_hand_middle_0_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.00045560586
+            float drive:angular:physics:maxForce = 1.4
+            float drive:angular:physics:stiffness = 1.1390147
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </right_hand/right_hand_palm_link>
+            rel physics:body1 = </right_hand/right_hand_middle_0_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.0018224234
+            point3f physics:localPos0 = (0.0776993, -0.0015788735, -0.028506279)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 90
+            float physxJoint:maxJointVelocity = 687.5493
+        }
+
+        def PhysicsRevoluteJoint "right_hand_middle_1_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.00003882359
+            float drive:angular:physics:maxForce = 1.4
+            float drive:angular:physics:stiffness = 0.097058974
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </right_hand/right_hand_middle_0_link>
+            rel physics:body1 = </right_hand/right_hand_middle_1_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.00015529436
+            point3f physics:localPos0 = (0.0458, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 99.99999
+            float physxJoint:maxJointVelocity = 687.5493
+        }
+
+        def PhysicsRevoluteJoint "right_hand_thumb_0_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.00016219073
+            float drive:angular:physics:maxForce = 2.45
+            float drive:angular:physics:stiffness = 0.4054768
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </right_hand/right_hand_palm_link>
+            rel physics:body1 = </right_hand/right_hand_thumb_0_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.0006487629
+            point3f physics:localPos0 = (0.02550057, 0.000012838747, -0.0000035017729)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -60
+            float physics:upperLimit = 60
+            float physxJoint:maxJointVelocity = 392.87714
+        }
+
+        def PhysicsRevoluteJoint "right_hand_thumb_1_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.00012866958
+            float drive:angular:physics:maxForce = 1.4
+            float drive:angular:physics:stiffness = 0.32167396
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </right_hand/right_hand_thumb_0_link>
+            rel physics:body1 = </right_hand/right_hand_thumb_1_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.0005146783
+            point3f physics:localPos0 = (-0.0025, 0.0193, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -60
+            float physics:upperLimit = 41.5
+            float physxJoint:maxJointVelocity = 687.5493
+        }
+
+        def PhysicsRevoluteJoint "right_hand_thumb_2_joint" (
+            prepend apiSchemas = ["PhysicsJointStateAPI:angular", "PhysxJointAPI", "PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0.000038822724
+            float drive:angular:physics:maxForce = 1.4
+            float drive:angular:physics:stiffness = 0.09705681
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </right_hand/right_hand_thumb_1_link>
+            rel physics:body1 = </right_hand/right_hand_thumb_2_link>
+            float physics:breakForce = 3.4028235e38
+            float physics:breakTorque = 3.4028235e38
+            float physics:JointEquivalentInertia = 0.0001552909
+            point3f physics:localPos0 = (0, 0.0458, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -99.99999
+            float physics:upperLimit = 0
+            float physxJoint:maxJointVelocity = 687.5493
+        }
+    }
+
+    over "right_hand_palm_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0.062146347, 0.00050869654, -0.00058171095)
+        float3 physics:diagonalInertia = (0.0002743427, 0.00054047897, 0.0003962823)
+        bool physics:kinematicEnabled = 0
+        float physics:mass = 0.37283853
+        quatf physics:principalAxes = (0.99949795, 0.00065961614, -0.010037641, -0.030043397)
+        bool physics:rigidBodyEnabled = 1
+
+        def Xform "collisions" (
+            active = true
+            instanceable = true
+            prepend references = [
+                </colliders/right_hand_palm_link>,
+                </colliders/right_wrist_yaw_link>
+            ]
+        )
+        {
+            float3 xformOp:rotateZYX = (0, 0, 0)
+            float3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZYX", "xformOp:scale"]
+        }
+    }
+}
+

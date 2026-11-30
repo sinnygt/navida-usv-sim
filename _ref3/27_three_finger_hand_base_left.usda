@@ -1,0 +1,897 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (0, 0, 500)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (0.17468199391659966, -0.2779459918686266, 0.25941782162346283)
+                double3 target = (0.03991516672414919, 1.5069649928876432, -1.3855576110774503)
+            }
+            dictionary Right = {
+                double3 position = (-500, 0, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 500, 0)
+                double radius = 5
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+        dictionary omni_layer = {
+            string authoring_layer = "./three_finger_hand_base_left.usd"
+            dictionary locked = {
+            }
+            dictionary muteness = {
+            }
+        }
+        dictionary renderSettings = {
+        }
+    }
+    defaultPrim = "left_hand"
+    endTimeCode = 0
+    metersPerUnit = 1
+    startTimeCode = -1
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+def Scope "visuals"
+{
+    token visibility = "invisible"
+
+    def Xform "left_hand_index_0_link"
+    {
+        def Xform "left_hand_index_0_link" (
+            prepend references = </meshes/left_hand_index_0_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_index_1_link"
+    {
+        def Xform "left_hand_index_1_link" (
+            prepend references = </meshes/left_hand_index_1_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_middle_0_link"
+    {
+        def Xform "left_hand_middle_0_link" (
+            prepend references = </meshes/left_hand_middle_0_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_middle_1_link"
+    {
+        def Xform "left_hand_middle_1_link" (
+            prepend references = </meshes/left_hand_middle_1_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_thumb_0_link"
+    {
+        def Xform "left_hand_thumb_0_link" (
+            prepend references = </meshes/left_hand_thumb_0_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_thumb_1_link"
+    {
+        def Xform "left_hand_thumb_1_link" (
+            prepend references = </meshes/left_hand_thumb_1_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_thumb_2_link"
+    {
+        def Xform "left_hand_thumb_2_link" (
+            prepend references = </meshes/left_hand_thumb_2_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_palm_link"
+    {
+        def Xform "left_hand_palm_link" (
+            prepend references = </meshes/left_hand_palm_link>
+        )
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+}
+
+def Scope "colliders"
+{
+    token visibility = "inherited"
+
+    def Xform "left_hand_index_0_link"
+    {
+        def Xform "left_hand_index_0_link" (
+            prepend references = </meshes/left_hand_index_0_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_index_1_link"
+    {
+        def Xform "left_hand_index_1_link" (
+            prepend references = </meshes/left_hand_index_1_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_middle_0_link"
+    {
+        def Xform "left_hand_middle_0_link" (
+            prepend references = </meshes/left_hand_middle_0_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_middle_1_link"
+    {
+        def Xform "left_hand_middle_1_link" (
+            prepend references = </meshes/left_hand_middle_1_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_thumb_0_link"
+    {
+        def Xform "left_hand_thumb_0_link" (
+            prepend references = </meshes/left_hand_thumb_0_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_thumb_1_link"
+    {
+        def Xform "mesh_0"
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (0.019999999552965164, 0.029999999329447746, 0.019999999552965164)
+            double3 xformOp:translate = (-0.0010000000474974513, -0.03200000151991844, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def Cube "box"
+            {
+                float3[] extent = [(-0.01, -0.015, -0.01), (0.01, 0.015, 0.01)]
+                double size = 1
+            }
+        }
+    }
+
+    def Xform "left_hand_thumb_2_link"
+    {
+        def Xform "left_hand_thumb_2_link" (
+            prepend references = </meshes/left_hand_thumb_2_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "left_hand_palm_link"
+    {
+        def Xform "left_hand_palm_link" (
+            prepend references = </meshes/left_hand_palm_link>
+        )
+        {
+            uniform token purpose = "guide"
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+}
+
+def Scope "meshes"
+{
+    token visibility = "invisible"
+
+    def Xform "left_hand_palm_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.009095497, -0.018475167, -0.012292627), (0.012906425, -0.0184, -0.0063709063)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(0.69406575, 0.34747916, 0.63050056), (0.69406575, 0.34747916, 0.63050056), (0.69406575, 0.34747916, 0.63050056), (0.76060545, -0.27018064, 0.5903234), (0.76060545, -0.27018064, 0.5903234), (0.76060545, -0.27018064, 0.5903234), (0.7942343, 0.012836801, 0.607476), (0.7942343, 0.012836801, 0.607476), (0.7942343, 0.012836801, 0.607476), (0.82319885, -0.0019140404, 0.5677499), (0.82319885, -0.0019140404, 0.5677499), (0.82319885, -0.0019140404, 0.5677499), (0.80969286, -0.25860322, 0.52680343), (0.80969286, -0.25860322, 0.52680343), (0.80969286, -0.25860322, 0.52680343), (0.81138706, 0.3188821, 0.4898624), (0.81138706, 0.3188821, 0.4898624), (0.81138706, 0.3188821, 0.4898624), (0.8699782, 0.022674631, 0.49256855), (0.8699782, 0.022674631, 0.49256855), (0.8699782, 0.022674631, 0.49256855), (0.8898099, -0.016776387, 0.45602292), (0.8898099, -0.016776387, 0.45602292), (0.8898099, -0.016776387, 0.45602292), (0.8682218, 0.27699366, 0.41166168), (0.8682218, 0.27699366, 0.41166168), (0.8682218, 0.27699366, 0.41166168), (0.9058651, -0.15355895, 0.39475068), (0.9058651, -0.15355895, 0.39475068), (0.9058651, -0.15355895, 0.39475068)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.012906425, -0.0184, -0.012292627), (0.012053125, -0.0184, -0.0113533), (0.0118977055, -0.018428909, -0.01116628), (0.0118977055, -0.018428909, -0.01116628), (0.012053125, -0.0184, -0.0113533), (0.011168338, -0.0184, -0.010213292), (0.0118977055, -0.018428909, -0.01116628), (0.011168338, -0.0184, -0.010213292), (0.011160225, -0.018447187, -0.010201687), (0.011160225, -0.018447187, -0.010201687), (0.011168338, -0.0184, -0.010213292), (0.01086887, -0.018453479, -0.009779263), (0.01086887, -0.018453479, -0.009779263), (0.011168338, -0.0184, -0.010213292), (0.0103572905, -0.0184, -0.008966718), (0.01086887, -0.018453479, -0.009779263), (0.0103572905, -0.0184, -0.008966718), (0.009979822, -0.018468546, -0.008296874), (0.0103572905, -0.0184, -0.008966718), (0.010010503, -0.0184, -0.00835422), (0.009979822, -0.018468546, -0.008296874), (0.009979822, -0.018468546, -0.008296874), (0.010010503, -0.0184, -0.00835422), (0.009671614, -0.0184, -0.0076929647), (0.009979822, -0.018468546, -0.008296874), (0.009671614, -0.0184, -0.0076929647), (0.009241819, -0.018475167, -0.006735923), (0.009241819, -0.018475167, -0.006735923), (0.009671614, -0.0184, -0.0076929647), (0.009095497, -0.0184, -0.0063709063)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_index_0_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02, -0.009000005, -0.0095), (0.054792404, 0.005913176, 0.0095)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, -0, -0), (-1, -0, -0), (-1, -0, -0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.02, -0.0089, -0.0095), (0.02, -0.009, -0.0095), (0.02, -0.009, -0.008670428), (0.02, 0.0055, 0.0095), (0.02, 0.0055, -0.0095), (0.02, -0.0088, 0.0095), (0.02, -0.0088, 0.0095), (0.02, 0.0055, -0.0095), (0.02, -0.0089, -0.0095), (0.02, -0.0088, 0.0095), (0.02, -0.0089, -0.0095), (0.02, -0.009, 0.0095), (0.02, -0.009, 0.0095), (0.02, -0.0089, -0.0095), (0.02, -0.009, -0.008670428), (0.0401, 0.0042, 0.0095), (0.0401, -0.00060032075, 0.0095), (0.0416, 0.0057, 0.0095), (0.0401, -0.00060032075, 0.0095), (0.0478, 0.0055, 0.0095), (0.047563493, 0.0056099775, 0.0095), (0.02, -0.0088, 0.0095), (0.02, -0.009, 0.0095), (0.038234625, -0.0088, 0.0095), (0.038234625, -0.0088, 0.0095), (0.02, -0.009, 0.0095), (0.043999664, -0.009000005, 0.0095), (0.0526944, -0.0057850885, 0.0095), (0.054792404, 0.005913176, 0.0095), (0.05158509, -0.0068944, 0.0095)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_index_1_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.020176832, 0.005268969, -0.011448124), (0.020282194, 0.005304705, -0.011357063)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(-0.12365991, 0.992317, -0.0038928466), (-0.12365991, 0.992317, -0.0038928466), (-0.12365991, 0.992317, -0.0038928466), (-0.08809488, 0.9960369, 0.012241963), (-0.08809488, 0.9960369, 0.012241963), (-0.08809488, 0.9960369, 0.012241963), (-0.1753664, 0.9844724, -0.0077943555), (-0.1753664, 0.9844724, -0.0077943555), (-0.1753664, 0.9844724, -0.0077943555), (-0.287121, 0.95785683, -0.008473555), (-0.287121, 0.95785683, -0.008473555), (-0.287121, 0.95785683, -0.008473555), (-0.26665315, 0.9637925, 0.00036457556), (-0.26665315, 0.9637925, 0.00036457556), (-0.26665315, 0.9637925, 0.00036457556), (-0.35546514, 0.93453085, -0.017223027), (-0.35546514, 0.93453085, -0.017223027), (-0.35546514, 0.93453085, -0.017223027), (-0.42808393, 0.90362364, -0.014437964), (-0.42808393, 0.90362364, -0.014437964), (-0.42808393, 0.90362364, -0.014437964), (-0.4443655, 0.89564013, -0.019185394), (-0.4443655, 0.89564013, -0.019185394), (-0.4443655, 0.89564013, -0.019185394), (-0.5039341, 0.86346865, -0.021732656), (-0.5039341, 0.86346865, -0.021732656), (-0.5039341, 0.86346865, -0.021732656), (-0.5301016, 0.847545, -0.025685452), (-0.5301016, 0.847545, -0.025685452), (-0.5301016, 0.847545, -0.025685452)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.020246204, 0.005300535, -0.011357063), (0.020278452, 0.0053045535, -0.011357063), (0.020282194, 0.005304705, -0.011437356), (0.020282194, 0.005304705, -0.011437356), (0.020264694, 0.005303179, -0.011439128), (0.020246204, 0.005300535, -0.011357063), (0.020246204, 0.005300535, -0.011357063), (0.020264694, 0.005303179, -0.011439128), (0.020246845, 0.005299985, -0.011440941), (0.020246204, 0.005300535, -0.011357063), (0.020246845, 0.005299985, -0.011440941), (0.020213325, 0.005290679, -0.011357063), (0.020246845, 0.005299985, -0.011440941), (0.02022887, 0.0052950126, -0.011442774), (0.020213325, 0.005290679, -0.011357063), (0.020213325, 0.005290679, -0.011357063), (0.02022887, 0.0052950126, -0.011442774), (0.020211026, 0.0052881916, -0.011444601), (0.020213325, 0.005290679, -0.011357063), (0.020211026, 0.0052881916, -0.011444601), (0.020189757, 0.005279514, -0.011357063), (0.020189757, 0.005279514, -0.011357063), (0.020211026, 0.0052881916, -0.011444601), (0.020193584, 0.0052794996, -0.011446394), (0.020189757, 0.005279514, -0.011357063), (0.020193584, 0.0052794996, -0.011446394), (0.020182617, 0.0052753473, -0.011357063), (0.020182617, 0.0052753473, -0.011357063), (0.020193584, 0.0052794996, -0.011446394), (0.020176832, 0.005268969, -0.011448124)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_middle_0_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.02, -0.009000005, -0.0095), (0.054792404, 0.005913176, 0.0095)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, -0, -0), (-1, -0, -0), (-1, -0, -0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.02, -0.0089, -0.0095), (0.02, -0.009, -0.0095), (0.02, -0.009, -0.008670428), (0.02, 0.0055, 0.0095), (0.02, 0.0055, -0.0095), (0.02, -0.0088, 0.0095), (0.02, -0.0088, 0.0095), (0.02, 0.0055, -0.0095), (0.02, -0.0089, -0.0095), (0.02, -0.0088, 0.0095), (0.02, -0.0089, -0.0095), (0.02, -0.009, 0.0095), (0.02, -0.009, 0.0095), (0.02, -0.0089, -0.0095), (0.02, -0.009, -0.008670428), (0.0401, 0.0042, 0.0095), (0.0401, -0.00060032075, 0.0095), (0.0416, 0.0057, 0.0095), (0.0401, -0.00060032075, 0.0095), (0.0478, 0.0055, 0.0095), (0.047563493, 0.0056099775, 0.0095), (0.02, -0.0088, 0.0095), (0.02, -0.009, 0.0095), (0.038234625, -0.0088, 0.0095), (0.038234625, -0.0088, 0.0095), (0.02, -0.009, 0.0095), (0.043999664, -0.009000005, 0.0095), (0.0526944, -0.0057850885, 0.0095), (0.054792404, 0.005913176, 0.0095), (0.05158509, -0.0068944, 0.0095)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_middle_1_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(0.020176832, 0.005268969, -0.011448124), (0.020282194, 0.005304705, -0.011357063)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(-0.12365991, 0.992317, -0.0038928466), (-0.12365991, 0.992317, -0.0038928466), (-0.12365991, 0.992317, -0.0038928466), (-0.08809488, 0.9960369, 0.012241963), (-0.08809488, 0.9960369, 0.012241963), (-0.08809488, 0.9960369, 0.012241963), (-0.1753664, 0.9844724, -0.0077943555), (-0.1753664, 0.9844724, -0.0077943555), (-0.1753664, 0.9844724, -0.0077943555), (-0.287121, 0.95785683, -0.008473555), (-0.287121, 0.95785683, -0.008473555), (-0.287121, 0.95785683, -0.008473555), (-0.26665315, 0.9637925, 0.00036457556), (-0.26665315, 0.9637925, 0.00036457556), (-0.26665315, 0.9637925, 0.00036457556), (-0.35546514, 0.93453085, -0.017223027), (-0.35546514, 0.93453085, -0.017223027), (-0.35546514, 0.93453085, -0.017223027), (-0.42808393, 0.90362364, -0.014437964), (-0.42808393, 0.90362364, -0.014437964), (-0.42808393, 0.90362364, -0.014437964), (-0.4443655, 0.89564013, -0.019185394), (-0.4443655, 0.89564013, -0.019185394), (-0.4443655, 0.89564013, -0.019185394), (-0.5039341, 0.86346865, -0.021732656), (-0.5039341, 0.86346865, -0.021732656), (-0.5039341, 0.86346865, -0.021732656), (-0.5301016, 0.847545, -0.025685452), (-0.5301016, 0.847545, -0.025685452), (-0.5301016, 0.847545, -0.025685452)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.020246204, 0.005300535, -0.011357063), (0.020278452, 0.0053045535, -0.011357063), (0.020282194, 0.005304705, -0.011437356), (0.020282194, 0.005304705, -0.011437356), (0.020264694, 0.005303179, -0.011439128), (0.020246204, 0.005300535, -0.011357063), (0.020246204, 0.005300535, -0.011357063), (0.020264694, 0.005303179, -0.011439128), (0.020246845, 0.005299985, -0.011440941), (0.020246204, 0.005300535, -0.011357063), (0.020246845, 0.005299985, -0.011440941), (0.020213325, 0.005290679, -0.011357063), (0.020246845, 0.005299985, -0.011440941), (0.02022887, 0.0052950126, -0.011442774), (0.020213325, 0.005290679, -0.011357063), (0.020213325, 0.005290679, -0.011357063), (0.02022887, 0.0052950126, -0.011442774), (0.020211026, 0.0052881916, -0.011444601), (0.020213325, 0.005290679, -0.011357063), (0.020211026, 0.0052881916, -0.011444601), (0.020189757, 0.005279514, -0.011357063), (0.020189757, 0.005279514, -0.011357063), (0.020211026, 0.0052881916, -0.011444601), (0.020193584, 0.0052794996, -0.011446394), (0.020189757, 0.005279514, -0.011357063), (0.020193584, 0.0052794996, -0.011446394), (0.020182617, 0.0052753473, -0.011357063), (0.020182617, 0.0052753473, -0.011357063), (0.020193584, 0.0052794996, -0.011446394), (0.020176832, 0.005268969, -0.011448124)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_thumb_0_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.0115, -0.0238, -0.0095), (-0.010294229, -0.0005, 0.0095)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-0.99785894, -0.065403104, -0), (-0.99785894, -0.065403104, -0), (-0.99785894, -0.065403104, -0), (-0.99785894, -0.065403104, 0), (-0.99785894, -0.065403104, 0), (-0.99785894, -0.065403104, 0), (-0.9807852, -0.19509065, -0), (-0.9807852, -0.19509065, -0), (-0.9807852, -0.19509065, -0), (-0.9807852, -0.19509065, 0), (-0.9807852, -0.19509065, 0), (-0.9807852, -0.19509065, 0), (-0.9469301, -0.32143947, -0), (-0.9469301, -0.32143947, -0), (-0.9469301, -0.32143947, -0), (-0.9469301, -0.32143947, 0), (-0.9469301, -0.32143947, 0), (-0.9469301, -0.32143947, 0), (-0.896873, -0.44228813, -0), (-0.896873, -0.44228813, -0), (-0.896873, -0.44228813, -0), (-0.896873, -0.44228813, 0), (-0.896873, -0.44228813, 0), (-0.896873, -0.44228813, 0)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-0.0115, -0.0005, -0.0095), (-0.0115, -0.0193, -0.0095), (-0.0115, -0.0005, 0.0095), (-0.0115, -0.0005, 0.0095), (-0.0115, -0.0193, -0.0095), (-0.0115, -0.0193, 0.0095), (-0.0115, -0.0193, 0.0095), (-0.0115, -0.0193, -0.0095), (-0.011423004, -0.020474736, -0.0095), (-0.0115, -0.0193, 0.0095), (-0.011423004, -0.020474736, -0.0095), (-0.011423004, -0.020474736, 0.0095), (-0.011423004, -0.020474736, 0.0095), (-0.011423004, -0.020474736, -0.0095), (-0.011193332, -0.02162937, -0.0095), (-0.011423004, -0.020474736, 0.0095), (-0.011193332, -0.02162937, -0.0095), (-0.011193332, -0.02162937, 0.0095), (-0.011193332, -0.02162937, 0.0095), (-0.011193332, -0.02162937, -0.0095), (-0.010814915, -0.02274415, -0.0095), (-0.011193332, -0.02162937, 0.0095), (-0.010814915, -0.02274415, -0.0095), (-0.010814915, -0.02274415, 0.0095), (-0.010814915, -0.02274415, 0.0095), (-0.010814915, -0.02274415, -0.0095), (-0.010294229, -0.0238, -0.0095), (-0.010814915, -0.02274415, 0.0095), (-0.010294229, -0.0238, -0.0095), (-0.010294229, -0.0238, 0.0095)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_thumb_1_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005913176, -0.054792404, -0.0095), (0.009000005, -0.02, 0.0095)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(0.0089, -0.02, 0.0095), (0.009, -0.02, 0.0095), (0.009, -0.02, 0.008670428), (-0.0055, -0.02, -0.0095), (-0.0055, -0.02, 0.0095), (0.0088, -0.02, -0.0095), (0.0088, -0.02, -0.0095), (-0.0055, -0.02, 0.0095), (0.0089, -0.02, 0.0095), (0.0088, -0.02, -0.0095), (0.0089, -0.02, 0.0095), (0.009, -0.02, -0.0095), (0.009, -0.02, -0.0095), (0.0089, -0.02, 0.0095), (0.009, -0.02, 0.008670428), (-0.0042, -0.0401, -0.0095), (0.00060032075, -0.0401, -0.0095), (-0.0057, -0.0416, -0.0095), (0.00060032075, -0.0401, -0.0095), (-0.0055, -0.0478, -0.0095), (-0.0056099775, -0.047563493, -0.0095), (0.0088, -0.02, -0.0095), (0.009, -0.02, -0.0095), (0.0088, -0.038234625, -0.0095), (0.0088, -0.038234625, -0.0095), (0.009, -0.02, -0.0095), (0.009000005, -0.043999664, -0.0095), (0.0057850885, -0.0526944, -0.0095), (-0.005913176, -0.054792404, -0.0095), (0.0068944, -0.05158509, -0.0095)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "left_hand_thumb_2_link"
+    {
+        token visibility = "inherited"
+
+        def Mesh "mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.005304705, -0.020282194, 0.011357063), (-0.005268969, -0.020176832, 0.011448124)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+            rel material:binding = </left_hand/Looks/DefaultMaterial>
+            normal3f[] normals = [(-0.992317, 0.12365991, 0.0038928466), (-0.992317, 0.12365991, 0.0038928466), (-0.992317, 0.12365991, 0.0038928466), (-0.9960369, 0.08809488, -0.012241963), (-0.9960369, 0.08809488, -0.012241963), (-0.9960369, 0.08809488, -0.012241963), (-0.9844724, 0.1753664, 0.0077943555), (-0.9844724, 0.1753664, 0.0077943555), (-0.9844724, 0.1753664, 0.0077943555), (-0.95785683, 0.287121, 0.008473555), (-0.95785683, 0.287121, 0.008473555), (-0.95785683, 0.287121, 0.008473555), (-0.9637925, 0.26665315, -0.00036457556), (-0.9637925, 0.26665315, -0.00036457556), (-0.9637925, 0.26665315, -0.00036457556), (-0.93453085, 0.35546514, 0.017223027), (-0.93453085, 0.35546514, 0.017223027), (-0.93453085, 0.35546514, 0.017223027), (-0.90362364, 0.42808393, 0.014437964), (-0.90362364, 0.42808393, 0.014437964), (-0.90362364, 0.42808393, 0.014437964), (-0.89564013, 0.4443655, 0.019185394), (-0.89564013, 0.4443655, 0.019185394), (-0.89564013, 0.4443655, 0.019185394), (-0.86346865, 0.5039341, 0.021732656), (-0.86346865, 0.5039341, 0.021732656), (-0.86346865, 0.5039341, 0.021732656), (-0.847545, 0.5301016, 0.025685452), (-0.847545, 0.5301016, 0.025685452), (-0.847545, 0.5301016, 0.025685452)] (
+                interpolation = "faceVarying"
+            )
+            point3f[] points = [(-0.005300535, -0.020246204, 0.011357063), (-0.0053045535, -0.020278452, 0.011357063), (-0.005304705, -0.020282194, 0.011437356), (-0.005304705, -0.020282194, 0.011437356), (-0.005303179, -0.020264694, 0.011439128), (-0.005300535, -0.020246204, 0.011357063), (-0.005300535, -0.020246204, 0.011357063), (-0.005303179, -0.020264694, 0.011439128), (-0.005299985, -0.020246845, 0.011440941), (-0.005300535, -0.020246204, 0.011357063), (-0.005299985, -0.020246845, 0.011440941), (-0.005290679, -0.020213325, 0.011357063), (-0.005299985, -0.020246845, 0.011440941), (-0.0052950126, -0.02022887, 0.011442774), (-0.005290679, -0.020213325, 0.011357063), (-0.005290679, -0.020213325, 0.011357063), (-0.0052950126, -0.02022887, 0.011442774), (-0.0052881916, -0.020211026, 0.011444601), (-0.005290679, -0.020213325, 0.011357063), (-0.0052881916, -0.020211026, 0.011444601), (-0.005279514, -0.020189757, 0.011357063), (-0.005279514, -0.020189757, 0.011357063), (-0.0052881916, -0.020211026, 0.011444601), (-0.0052794996, -0.020193584, 0.011446394), (-0.005279514, -0.020189757, 0.011357063), (-0.0052794996, -0.020193584, 0.011446394), (-0.0052753473, -0.020182617, 0.011357063), (-0.0052753473, -0.020182617, 0.011357063), (-0.0052794996, -0.020193584, 0.011446394), (-0.005268969, -0.020176832, 0.011448124)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+}
+
+def "Render" (
+    hide_in_stage_window = true
+    no_delete = true
+)
+{
+    def "OmniverseKit"
+    {
+        def "HydraTextures" (
+            hide_in_stage_window = true
+            no_delete = true
+        )
+        {
+            def RenderProduct "omni_kit_widget_viewport_ViewportTexture_0" (
+                prepend apiSchemas = ["OmniRtxSettingsCommonAdvancedAPI_1", "OmniRtxSettingsRtAdvancedAPI_1", "OmniRtxSettingsPtAdvancedAPI_1", "OmniRtxPostColorGradingAPI_1", "OmniRtxPostChromaticAberrationAPI_1", "OmniRtxPostBloomPhysicalAPI_1", "OmniRtxPostMatteObjectAPI_1", "OmniRtxPostCompositingAPI_1", "OmniRtxPostDofAPI_1", "OmniRtxPostMotionBlurAPI_1", "OmniRtxPostTvNoiseAPI_1", "OmniRtxPostTonemapIrayReinhardAPI_1", "OmniRtxPostDebugSettingsAPI_1", "OmniRtxDebugSettingsAPI_1"]
+                hide_in_stage_window = true
+                no_delete = true
+            )
+            {
+                rel camera = </OmniverseKit_Persp>
+                token omni:rtx:background:source:texture:textureMode = "repeatMirrored"
+                token omni:rtx:background:source:type = "domeLight"
+                bool omni:rtx:dlss:frameGeneration = 0
+                bool omni:rtx:material:db:nonVisualMaterialCSV:enabled = 0
+                string omni:rtx:material:db:rtSensorNameToIdMap = "DefaultMaterial:0;AsphaltStandardMaterial:1;AsphaltWeatheredMaterial:2;VegetationGrassMaterial:3;WaterStandardMaterial:4;GlassStandardMaterial:5;FiberGlassMaterial:6;MetalAlloyMaterial:7;MetalAluminumMaterial:8;MetalAluminumOxidizedMaterial:9;PlasticStandardMaterial:10;RetroMarkingsMaterial:11;RetroSignMaterial:12;RubberStandardMaterial:13;SoilClayMaterial:14;ConcreteRoughMaterial:15;ConcreteSmoothMaterial:16;OakTreeBarkMaterial:17;FabricStandardMaterial:18;PlexiGlassStandardMaterial:19;MetalSilverMaterial:20"
+                bool omni:rtx:material:db:syncLoads = 1
+                token omni:rtx:post:dlss:execMode = "performance"
+                bool omni:rtx:post:registeredCompositing:invertColorCorrection = 1
+                bool omni:rtx:post:registeredCompositing:invertToneMap = 1
+                bool omni:rtx:pt:lightcache:cached:dontResolveConflicts = 1
+                int omni:rtx:pt:maxSamplesPerLaunch = 2073600
+                int omni:rtx:pt:mgpu:maxPixelsPerRegionExponent = 12
+                color3f omni:rtx:rt:ambientLight:color = (0.1, 0.1, 0.1)
+                bool omni:rtx:rt:demoire = 0
+                bool omni:rtx:rt:lightcache:spatialCache:dontResolveConflicts = 1
+                bool omni:rtx:scene:hydra:materialSyncLoads = 1
+                bool omni:rtx:scene:hydra:mdlMaterialWarmup = 1
+                uint omni:rtx:viewTile:limit = 4294967295
+                rel orderedVars = </Render/Vars/LdrColor>
+                custom bool overrideClipRange = 0
+                uniform int2 resolution = (1280, 720)
+            }
+        }
+    }
+
+    def RenderSettings "OmniverseGlobalRenderSettings" (
+        prepend apiSchemas = ["OmniRtxSettingsGlobalRtAdvancedAPI_1", "OmniRtxSettingsGlobalPtAdvancedAPI_1"]
+        no_delete = true
+    )
+    {
+        rel products = </Render/OmniverseKit/HydraTextures/omni_kit_widget_viewport_ViewportTexture_0>
+    }
+
+    def "Vars"
+    {
+        def RenderVar "LdrColor" (
+            hide_in_stage_window = true
+            no_delete = true
+        )
+        {
+            uniform string sourceName = "LdrColor"
+        }
+    }
+}
+
+def Xform "left_hand"
+{
+    quatd xformOp:orient = (1, 0, 0, 0)
+    double3 xformOp:scale = (1, 1, 1)
+    double3 xformOp:translate = (0, 0, 0)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+    def Scope "Looks"
+    {
+        def Material "DefaultMaterial"
+        {
+            token outputs:mdl:displacement.connect = </left_hand/Looks/DefaultMaterial/DefaultMaterial.outputs:out>
+            token outputs:mdl:surface.connect = </left_hand/Looks/DefaultMaterial/DefaultMaterial.outputs:out>
+            token outputs:mdl:volume.connect = </left_hand/Looks/DefaultMaterial/DefaultMaterial.outputs:out>
+
+            def Shader "DefaultMaterial"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniPBR.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniPBR"
+                color3f inputs:diffuse_color_constant = (0.451, 0.451, 0.451) (
+                    customData = {
+                        float3 default = (1, 1, 1)
+                        dictionary range = {
+                            float3 max = (1, 1, 1)
+                            float3 min = (0, 0, 0)
+                        }
+                    }
+                    displayGroup = "Albedo"
+                    displayName = "Base Color"
+                )
+                color3f inputs:emissive_color = (1, 1, 1) (
+                    customData = {
+                        float3 default = (1, 1, 1)
+                        dictionary range = {
+                            float3 max = (1, 1, 1)
+                            float3 min = (0, 0, 0)
+                        }
+                    }
+                    displayGroup = "Emissive"
+                    displayName = "Emissive Color"
+                )
+                float inputs:emissive_intensity = 10000 (
+                    customData = {
+                        float default = 10000
+                        dictionary range = {
+                            float max = 100000
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "Emissive"
+                    displayName = "Emissive Intensity"
+                )
+                bool inputs:enable_emission = 0 (
+                    customData = {
+                        bool default = 0
+                    }
+                    displayGroup = "Emissive"
+                    displayName = "Enable Emission"
+                )
+                bool inputs:enable_opacity = 0 (
+                    customData = {
+                        bool default = 0
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Enable Opacity"
+                )
+                bool inputs:enable_opacity_texture = 0 (
+                    customData = {
+                        bool default = 0
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Enable Opacity Texture"
+                )
+                float inputs:metallic_constant = 1
+                float inputs:opacity_constant = 1 (
+                    customData = {
+                        float default = 1
+                        dictionary range = {
+                            float max = 1
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Opacity Amount"
+                )
+                int inputs:opacity_mode = 1 (
+                    customData = {
+                        int default = 1
+                        dictionary range = {
+                            int max = 3
+                            int min = 0
+                        }
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Opacity Mono Source"
+                    renderType = "::base::mono_mode"
+                    sdrMetadata = {
+                        string __SDR__enum_value = "mono_average"
+                        string options = "mono_alpha:0|mono_average:1|mono_luminance:2|mono_maximum:3"
+                    }
+                )
+                float inputs:opacity_threshold = 0 (
+                    customData = {
+                        float default = 0
+                        dictionary range = {
+                            float max = 1
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Opacity Threshold"
+                )
+                float inputs:reflection_roughness_constant = 0.34
+                float inputs:texture_rotate = 0 (
+                    customData = {
+                        float default = 0
+                        dictionary range = {
+                            float max = 360
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "UV"
+                    displayName = "Texture Rotate"
+                )
+                float2 inputs:texture_scale = (1, 1) (
+                    customData = {
+                        float2 default = (1, 1)
+                    }
+                    displayGroup = "UV"
+                    displayName = "Texture Scale"
+                )
+                float2 inputs:texture_translate = (0, 0) (
+                    customData = {
+                        float2 default = (0, 0)
+                    }
+                    displayGroup = "UV"
+                    displayName = "Texture Translate"
+                )
+                token outputs:out
+            }
+        }
+
+        def Material "DefaultMaterial_0"
+        {
+            token outputs:mdl:displacement.connect = </left_hand/Looks/DefaultMaterial_0/DefaultMaterial.outputs:out>
+            token outputs:mdl:surface.connect = </left_hand/Looks/DefaultMaterial_0/DefaultMaterial.outputs:out>
+            token outputs:mdl:volume.connect = </left_hand/Looks/DefaultMaterial_0/DefaultMaterial.outputs:out>
+
+            def Shader "DefaultMaterial"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniPBR.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniPBR"
+                color3f inputs:diffuse_color_constant = (0.49803925, 0.49803925, 0.49803925) (
+                    customData = {
+                        float3 default = (1, 1, 1)
+                        dictionary range = {
+                            float3 max = (1, 1, 1)
+                            float3 min = (0, 0, 0)
+                        }
+                    }
+                    displayGroup = "Albedo"
+                    displayName = "Base Color"
+                )
+                color3f inputs:emissive_color = (1, 1, 1) (
+                    customData = {
+                        float3 default = (1, 1, 1)
+                        dictionary range = {
+                            float3 max = (1, 1, 1)
+                            float3 min = (0, 0, 0)
+                        }
+                    }
+                    displayGroup = "Emissive"
+                    displayName = "Emissive Color"
+                )
+                float inputs:emissive_intensity = 10000 (
+                    customData = {
+                        float default = 10000
+                        dictionary range = {
+                            float max = 100000
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "Emissive"
+                    displayName = "Emissive Intensity"
+                )
+                bool inputs:enable_emission = 0 (
+                    customData = {
+                        bool default = 0
+                    }
+                    displayGroup = "Emissive"
+                    displayName = "Enable Emission"
+                )
+                bool inputs:enable_opacity = 0 (
+                    customData = {
+                        bool default = 0
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Enable Opacity"
+                )
+                bool inputs:enable_opacity_texture = 0 (
+                    customData = {
+                        bool default = 0
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Enable Opacity Texture"
+                )
+                float inputs:opacity_constant = 1 (
+                    customData = {
+                        float default = 1
+                        dictionary range = {
+                            float max = 1
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Opacity Amount"
+                )
+                int inputs:opacity_mode = 1 (
+                    customData = {
+                        int default = 1
+                        dictionary range = {
+                            int max = 3
+                            int min = 0
+                        }
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Opacity Mono Source"
+                    renderType = "::base::mono_mode"
+                    sdrMetadata = {
+                        string __SDR__enum_value = "mono_average"
+                        string options = "mono_alpha:0|mono_average:1|mono_luminance:2|mono_maximum:3"
+                    }
+                )
+                float inputs:opacity_threshold = 0 (
+                    customData = {
+                        float default = 0
+                        dictionary range = {
+                            float max = 1
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "Opacity"
+                    displayName = "Opacity Threshold"
+                )
+                float inputs:texture_rotate = 0 (
+                    customData = {
+                        float default = 0
+                        dictionary range = {
+                            float max = 360
+                            float min = 0
+                        }
+                    }
+                    displayGroup = "UV"
+                    displayName = "Texture Rotate"
+                )
+                float2 inputs:texture_scale = (1, 1) (
+                    customData = {
+                        float2 default = (1, 1)
+                    }
+                    displayGroup = "UV"
+                    displayName = "Texture Scale"
+                )
+                float2 inputs:texture_translate = (0, 0) (
+                    customData = {
+                        float2 default = (0, 0)
+                    }
+                    displayGroup = "UV"
+                    displayName = "Texture Translate"
+                )
+                token outputs:out
+            }
+        }
+    }
+
+    def Xform "left_hand_index_0_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.07770243659615517, 0.0015754462219774723, 0.028493724763393402)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_index_0_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_index_1_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.12350243702530861, 0.001566669438034296, 0.028491206467151642)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_index_1_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_middle_0_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.07769930735230446, 0.0015788734890520573, -0.02850627899169922)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_middle_0_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_middle_1_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.1234993077814579, 0.001570096705108881, -0.02850879728794098)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_middle_1_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_thumb_0_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.025500569492578506, -0.000012838747352361679, -0.0000035017728805541992)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_thumb_0_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_thumb_1_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.022996876388788223, -0.019312360789626837, -0.000004522502422332764)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_thumb_1_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_thumb_2_link"
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0.02298811450600624, -0.06511236121878028, -0.000007271766662597656)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_thumb_2_link>
+        )
+        {
+        }
+    }
+
+    def Xform "left_hand_palm_link"
+    {
+        token visibility = "inherited"
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Xform "visuals" (
+            instanceable = true
+            prepend references = </visuals/left_hand_palm_link>
+        )
+        {
+        }
+    }
+}
+

@@ -1,0 +1,2632 @@
+{
+  "schema": "usd-profiles/capability-dag",
+  "capabilities": {
+    "com.nvidia.simready": {
+      "kind": "namespace",
+      "docstring": "com.nvidia.simready capabilities"
+    },
+    "com.nvidia.simready.atomic_asset": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.AA.002",
+        "com.nvidia.simready:com.nvidia.simready.AA.OV.001",
+        "com.nvidia.simready:com.nvidia.simready.AA.001"
+      ],
+      "domain": "atomic_asset",
+      "requirements": {
+        "com.nvidia.simready.AA.002": {
+          "code": "com.nvidia.simready.AA.002",
+          "version": null,
+          "name": "supported-file-types",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "aa-002",
+          "parameters": [],
+          "metadata": {
+            "path": "core/atomic_asset/requirements/supported-file-types.html",
+            "internal_path": "core/atomic_asset/requirements/supported-file-types.md"
+          },
+          "message": "Asset must use only supported file types",
+          "examples": []
+        },
+        "com.nvidia.simready.AA.OV.001": {
+          "code": "com.nvidia.simready.AA.OV.001",
+          "version": null,
+          "name": "ov-usdz-udim-limitation",
+          "compatibility": "kit",
+          "tags": [
+            "limitation"
+          ],
+          "validator": "aa-ov-001",
+          "parameters": [],
+          "metadata": {
+            "path": "core/atomic_asset/requirements/ov-usdz-udim-limitation.html",
+            "internal_path": "core/atomic_asset/requirements/ov-usdz-udim-limitation.md"
+          },
+          "message": "Texture UDIMs are not supported in USDZ files in NVIDIA Omniverse",
+          "examples": []
+        },
+        "com.nvidia.simready.AA.001": {
+          "code": "com.nvidia.simready.AA.001",
+          "version": null,
+          "name": "anchored-asset-paths",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "aa-001",
+          "parameters": [],
+          "metadata": {
+            "path": "core/atomic_asset/requirements/anchored-asset-paths.html",
+            "internal_path": "core/atomic_asset/requirements/anchored-asset-paths.md"
+          },
+          "message": "Asset references should use anchored paths",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.base_articulation": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "domain": "base_articulation",
+      "requirements": {
+        "com.nvidia.simready.BA.002": {
+          "code": "com.nvidia.simready.BA.002",
+          "version": null,
+          "name": "non-adjacent-collision-meshes-do-not-clash",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/base_articulation/requirements/non-adjacent-collision-meshes-do-not-clash.html",
+            "internal_path": "physics_bodies/base_articulation/requirements/non-adjacent-collision-meshes-do-not-clash.md"
+          },
+          "message": "Collision meshes on non-adjacent links in the articulation hierarchy must not overlap or intersect.",
+          "examples": []
+        },
+        "com.nvidia.simready.BA.001": {
+          "code": "com.nvidia.simready.BA.001",
+          "version": null,
+          "name": "has-articulation-root",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/base_articulation/requirements/has-articulation-root.html",
+            "internal_path": "physics_bodies/base_articulation/requirements/has-articulation-root.md"
+          },
+          "message": "An articulated USD stage must contain exactly one prim with the\nUsdPhysicsArticulationRootAPI applied.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.collider_approximations": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "domain": "collider_approximations",
+      "requirements": {
+        "com.nvidia.simready.COL.001": {
+          "code": "com.nvidia.simready.COL.001",
+          "version": null,
+          "name": "collider-approximation-sdf",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_colliders/requirements/collider-approximation-sdf.html",
+            "internal_path": "physics_bodies/physics_colliders/requirements/collider-approximation-sdf.md"
+          },
+          "message": "Every mesh collider (Mesh prim with USDPhysics.CollisionAPI and USDPhysics.MeshCollisionAPI) must have an SDF (Signed Distance Field) approximation for efficient collision detection.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.conformance_metadata": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.PKG.CONF.002",
+        "com.nvidia.simready:com.nvidia.simready.PKG.CONF.001"
+      ],
+      "domain": "conformance_metadata",
+      "requirements": {
+        "com.nvidia.simready.PKG.CONF.002": {
+          "code": "com.nvidia.simready.PKG.CONF.002",
+          "version": null,
+          "name": "root-usds",
+          "compatibility": "other",
+          "tags": [
+            "unknown"
+          ],
+          "validator": "_Not yet implemented_",
+          "parameters": [],
+          "metadata": {
+            "path": "packaging/conformance_metadata/requirements/root-usds.html",
+            "internal_path": "packaging/conformance_metadata/requirements/root-usds.md"
+          },
+          "message": "Packages MAY include an OpenUSD root layers metadata file declaring the top-level USD entry points that should be validated as self-contained assets",
+          "examples": []
+        },
+        "com.nvidia.simready.PKG.CONF.001": {
+          "code": "com.nvidia.simready.PKG.CONF.001",
+          "version": null,
+          "name": "conformance-metadata",
+          "compatibility": "other",
+          "tags": [
+            "unknown"
+          ],
+          "validator": "_Not yet implemented_",
+          "parameters": [],
+          "metadata": {
+            "path": "packaging/conformance_metadata/requirements/conformance-metadata.html",
+            "internal_path": "packaging/conformance_metadata/requirements/conformance-metadata.md"
+          },
+          "message": "Packages MAY include conformance metadata files recording SimReady Foundations validation results, following defined naming and JSON schema conventions",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.geometry": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.VG.018",
+        "com.nvidia.simready:com.nvidia.simready.VG.014",
+        "com.nvidia.simready:com.nvidia.simready.VG.007",
+        "com.nvidia.simready:com.nvidia.simready.VG.024",
+        "com.nvidia.simready:com.nvidia.simready.VG.010",
+        "com.nvidia.simready:com.nvidia.simready.VG.011",
+        "com.nvidia.simready:com.nvidia.simready.VG.019",
+        "com.nvidia.simready:com.nvidia.simready.VG.027",
+        "com.nvidia.simready:com.nvidia.simready.VG.016",
+        "com.nvidia.simready:com.nvidia.simready.VG.009"
+      ],
+      "domain": "geometry",
+      "requirements": {
+        "com.nvidia.simready.VG.018": {
+          "code": "com.nvidia.simready.VG.018",
+          "version": null,
+          "name": "usdgeom-mesh-unused-topology",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vg-018",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-unused-topology.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-unused-topology.md"
+          },
+          "message": "Mesh topology should be without unused vertices, edges, or faces.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.014": {
+          "code": "com.nvidia.simready.VG.014",
+          "version": null,
+          "name": "usdgeom-mesh-topology",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vg-014",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-topology.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-topology.md"
+          },
+          "message": "Mesh topology must be valid",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"BadTopology\" {\n    int[] faceVertexCounts = [4, 3]\n    int[] faceVertexIndices = [\n        0, 0, 0, 0,  # Degenerate face (all vertices same)\n        0, 1, 99     # Invalid index (99 > number of points)\n    ]\n    point3f[] points = [(0,0,0), (1,0,0)]\n}"
+              },
+              "name": "Degenerate faces and invalid indices",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"GoodTopology\" {\n    int[] faceVertexCounts = [4, 3]\n    int[] faceVertexIndices = [\n        0, 1, 2, 3,  # Proper quad\n        0, 1, 2      # Proper triangle\n    ]\n    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0)]\n}"
+              },
+              "name": "Proper topology",
+              "result": "success"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.013": {
+          "code": "com.nvidia.simready.VG.013",
+          "version": null,
+          "name": "usdgeom-mesh-tessellation-density",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-tessellation-density.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-tessellation-density.md"
+          },
+          "message": "Use appropriate tessellation density for geometry",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.007": {
+          "code": "com.nvidia.simready.VG.007",
+          "version": null,
+          "name": "usdgeom-mesh-manifold",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vg-007",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-manifold.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-manifold.md"
+          },
+          "message": "Mesh geometry must be manifold",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.012": {
+          "code": "com.nvidia.simready.VG.012",
+          "version": null,
+          "name": "usdgeom-mesh-small",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-small.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-small.md"
+          },
+          "message": "Combine small meshes into larger ones where appropriate",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.006": {
+          "code": "com.nvidia.simready.VG.006",
+          "version": null,
+          "name": "usdgeom-mesh-overlap",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-overlap.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-overlap.md"
+          },
+          "message": "Meshes should not overlap unnecessarily",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.017": {
+          "code": "com.nvidia.simready.VG.017",
+          "version": null,
+          "name": "usdgeom-mesh-primitive-tessellation",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-primitive-tessellation.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-primitive-tessellation.md"
+          },
+          "message": "Avoid tessellating primitive shapes",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.004": {
+          "code": "com.nvidia.simready.VG.004",
+          "version": null,
+          "name": "usdgeom-mesh-empty-spaces",
+          "compatibility": "rtx",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-empty-spaces.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-empty-spaces.md"
+          },
+          "message": "Use efficient mesh boundaries for performance",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.002": {
+          "code": "com.nvidia.simready.VG.002",
+          "version": null,
+          "name": "usdgeom-extent",
+          "compatibility": "open-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-extent.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-extent.md"
+          },
+          "message": "Boundable geometry primitives must have valid extent values.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"MeshWithIncorrectExtent\" {\n    point3f[] points = [(0,0,0), (1,1,1)]\n    float3[] extent = [(-1,-1,-1), (1,1,1)]\n}"
+              },
+              "name": "Incorrect extent on static geometry",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"MeshWithoutExtent\" {\n    float[] times = [0, 1]\n    point3f[] points.timeSamples = {\n        0: [(0,0,0), (1,1,1)],\n        1: [(0,0,0), (2,2,2)]\n    }\n    # Missing extent attribute\n}"
+              },
+              "name": "Missing extent on time-varying geometry",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"MeshWithExtent\" {\n    float[] times = [0, 1]\n    point3f[] points.timeSamples = {\n        0: [(0,0,0), (1,1,1)],\n        1: [(0,0,0), (2,2,2)]\n    }\n    float3[] extent.timeSamples = {\n        0: [(0,0,0), (1,1,1)],  # Initial extent\n        1: [(0,0,0), (2,2,2)]   # Extent changes with geometry\n    }\n}"
+              },
+              "name": "Extent authored only when it changes",
+              "result": "success"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.RTX.001": {
+          "code": "com.nvidia.simready.VG.RTX.001",
+          "version": null,
+          "name": "usdgeom-boundable-size-rtx-limit",
+          "compatibility": "rtx",
+          "tags": [
+            "limitation"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-boundable-size-rtx-limit.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-boundable-size-rtx-limit.md"
+          },
+          "message": "World space bounds must not exceed RTX limit.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.024": {
+          "code": "com.nvidia.simready.VG.024",
+          "version": null,
+          "name": "identical-mesh-consistency",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "manual-validation-required",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/identical-mesh-consistency.html",
+            "internal_path": "visualization/geometry/requirements/identical-mesh-consistency.md"
+          },
+          "message": "Repeated occurrences of identically shaped objects should have identical mesh connectivity",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.015": {
+          "code": "com.nvidia.simready.VG.015",
+          "version": null,
+          "name": "usdgeom-mesh-identical-timesamples",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-identical-timesamples.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-identical-timesamples.md"
+          },
+          "message": "Use time samples only when attribute values change",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.010": {
+          "code": "com.nvidia.simready.VG.010",
+          "version": null,
+          "name": "usdgeom-mesh-subdivision",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vg-010",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-subdivision.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-subdivision.md"
+          },
+          "message": "Use subdivision only when needed for smooth surfaces or displacement",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.011": {
+          "code": "com.nvidia.simready.VG.011",
+          "version": null,
+          "name": "usdgeom-mesh-primvar-usage",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vg-011",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-primvar-usage.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-primvar-usage.md"
+          },
+          "message": "Only include primvars that are actively used",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.023": {
+          "code": "com.nvidia.simready.VG.023",
+          "version": null,
+          "name": "mesh-xform-positioning",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/mesh-xform-positioning.html",
+            "internal_path": "visualization/geometry/requirements/mesh-xform-positioning.md"
+          },
+          "message": "Meshes should be positioned with xform ops rather than by \"baking\" transformations into point positions.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.001": {
+          "code": "com.nvidia.simready.VG.001",
+          "version": null,
+          "name": "at-least-one-imageable-geometry",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/at-least-one-imageable-geometry.html",
+            "internal_path": "visualization/geometry/requirements/at-least-one-imageable-geometry.md"
+          },
+          "message": "Assets must contain at least one Imageable Geometry",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.029": {
+          "code": "com.nvidia.simready.VG.029",
+          "version": null,
+          "name": "usdgeom-mesh-winding-order",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-winding-order.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-winding-order.md"
+          },
+          "message": "The winding order of faces in a mesh must correctly represent the orientation (front/back) of the face.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "# Invalid: Cube with flipped winding order for the top face\n#usda 1.0\n(\n    metersPerUnit = 1.0\n    upAxis = \"Z\"\n)\n\ndef Xform \"World\"\n{\n    def Mesh \"Cube\"\n    {\n        point3f[] points = [(-0.5, -0.5, -0.5), (0.5, -0.5, -0.5), (0.5, 0.5, -0.5), (-0.5, 0.5, -0.5), (-0.5, -0.5, 0.5), (0.5, -0.5, 0.5), (0.5, 0.5, 0.5), (-0.5, 0.5, 0.5)]\n        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]\n\n        # Indices for each quad face, CCW by default\n        # Let's flip the winding order for the top face (face 5)\n        int[] faceVertexIndices = [\n            0, 1, 2, 3,      # Bottom (-Z)\n            3, 2, 6, 7,      # Front (+Y)\n            2, 1, 5, 6,      # Right (+X)\n            1, 0, 4, 5,      # Back (-Y)\n            0, 3, 7, 4,      # Left (-X)\n            4, 7, 6, 5       # Top (+Z) -- FLIPPED WINDING\n        ]\n    }\n}"
+              },
+              "name": "Inconsistent winding order",
+              "result": "failure"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.020": {
+          "code": "com.nvidia.simready.VG.020",
+          "version": null,
+          "name": "usdgeom-pointbased-points-precision",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-pointbased-points-precision.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-pointbased-points-precision.md"
+          },
+          "message": "The values of `points` must not exceed the limit at which a given precision can be represented using 32-bit floats.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.019": {
+          "code": "com.nvidia.simready.VG.019",
+          "version": null,
+          "name": "usdgeom-mesh-zero-area",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vg-019",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-zero-area.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-zero-area.md"
+          },
+          "message": "Faces should have non-zero area.Faces where all vertices are co-linear or coincident waste memory and can cause rendering artifacts.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.027": {
+          "code": "com.nvidia.simready.VG.027",
+          "version": null,
+          "name": "usdgeom-mesh-normals-exist",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vg-027",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-normals-exist.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-normals-exist.md"
+          },
+          "message": "All non-subdivided meshes must have normals.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n(\n    metersPerUnit = 1\n    upAxis = \"Z\"\n)\n\ndef Mesh \"soft\"\n{\n    float3[] extent = [(-0.05, -0.05, -0.025), (0.05, 0.05, 0)]\n    int[] faceVertexCounts = [4, 4]\n    int[] faceVertexIndices = [0, 3, 4, 1, 1, 4, 5, 2]\n    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]\n    normal3f[] primvars:normals = [(-0.447, 0, 0.894), (-0.447, 0, 0.894), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0.447, 0, 0.894), (0.447, 0, 0.894)] (\n        interpolation = \"faceVarying\"\n    )\n    uniform token subdivisionScheme = \"none\"\n}"
+              },
+              "name": "Soft edge between two faces",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"sharp\"\n{\n    float3[] extent = [(-0.05, -0.05, -0.025), (0.05, 0.05, 0)]\n    int[] faceVertexCounts = [4, 4]\n    int[] faceVertexIndices = [0, 3, 4, 1, 1, 4, 5, 2]\n    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]\n    normal3f[] primvars:normals = [(-0.447, 0, 0.894), (-0.447, 0, 0.894), (-0.447, 0, 0.894), (-0.447, 0, 0.894), (0.447, 0, 0.894), (0.447, 0, 0.894), (0.447, 0, 0.894), (0.447, 0, 0.894)] (\n        interpolation = \"faceVarying\"\n    )\n    uniform token subdivisionScheme = \"none\"\n}"
+              },
+              "name": "Hard edge between two faces",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"none\"\n{\n    float3[] extent = [(-0.05, -0.05, -0.025), (0.05, 0.05, 0)]\n    int[] faceVertexCounts = [4, 4]\n    int[] faceVertexIndices = [0, 3, 4, 1, 1, 4, 5, 2]\n    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]\n    uniform token subdivisionScheme = \"none\"\n}"
+              },
+              "name": "No normals to define soft or hard edge",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"both\"\n{\n    float3[] extent = [(-0.05, -0.05, -0.025), (0.05, 0.05, 0)]\n    int[] faceVertexCounts = [4, 4]\n    int[] faceVertexIndices = [0, 3, 4, 1, 1, 4, 5, 2]\n    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]\n    normal3f[] normals = [(-0.447, 0, 0.894), (-0.447, 0, 0.894), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0.447, 0, 0.894), (0.447, 0, 0.894)] (\n        interpolation = \"faceVarying\"\n    )\n    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]\n    normal3f[] primvars:normals = [(-0.447, 0, 0.894), (0, 0, 1), (0.447, 0, 0.894)] (\n        interpolation = \"faceVarying\"\n    )\n    int[] primvars:normals:indices = [0, 0, 1, 1, 1, 1, 2, 2]\n    uniform token subdivisionScheme = \"none\"\n}"
+              },
+              "name": "Both `normals` and `primvars:normals` exist",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"only\"\n{\n    float3[] extent = [(-0.05, -0.05, -0.025), (0.05, 0.05, 0)]\n    int[] faceVertexCounts = [4, 4]\n    int[] faceVertexIndices = [0, 3, 4, 1, 1, 4, 5, 2]\n    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]\n    normal3f[] primvars:normals = [(-0.447, 0, 0.894), (0, 0, 1), (0.447, 0, 0.894)] (\n        interpolation = \"faceVarying\"\n    )\n    int[] primvars:normals:indices = [0, 0, 1, 1, 1, 1, 2, 2]\n    uniform token subdivisionScheme = \"none\"\n}"
+              },
+              "name": "Only `primvars:normals` exists",
+              "result": "success"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.008": {
+          "code": "com.nvidia.simready.VG.008",
+          "version": null,
+          "name": "usdgeom-mesh-coincident",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-coincident.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-coincident.md"
+          },
+          "message": "Meshes should not share the exact same space",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.003": {
+          "code": "com.nvidia.simready.VG.003",
+          "version": null,
+          "name": "usdgeom-mesh-internal-geometry",
+          "compatibility": "open-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-internal-geometry.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-internal-geometry.md"
+          },
+          "message": "Only include geometry that contributes to visualization or simulation",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.022": {
+          "code": "com.nvidia.simready.VG.022",
+          "version": "0.1.0",
+          "name": "usdgeom-mesh-transparent-is-watertight",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-transparent-is-watertight.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-transparent-is-watertight.md"
+          },
+          "message": "Transparent physical bodies should be watertight to allow for simulation of light transmission and refraction.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "# Example 1: Glass material with transparency properties\ndef Material \"GlassWindow\" {\n    def Shader \"GlassShader\" {\n        uniform token info:implementationSource = \"sourceAsset\"\n        uniform asset info:mdl:sourceAsset = @./glass_base.mdl@\n        uniform token info:mdl:sourceAsset:subIdentifier = \"Glass_base\"\n        \n        # Transparency indicators\n        bool inputs:thin_walled = true\n        float inputs:glass_ior = 1.491\n        float inputs:cutout_opacity = 0.8\n    }\n}\n\n# Example 2: SimPBR material with transmission enabled\ndef Material \"TransparentPlastic\" {\n    def Shader \"SimPBRShader\" {\n        uniform token info:implementationSource = \"sourceAsset\"\n        uniform asset info:mdl:sourceAsset = @./SimPBR.mdl@\n        uniform token info:mdl:sourceAsset:subIdentifier = \"SimPBR\"\n        \n        # Transparency indicators\n        bool inputs:enable_transmission = true\n        bool inputs:enable_opacity = true\n        float inputs:alpha_constant = 0.7\n        float inputs:opacity_ratio = 0.5\n    }\n}\n\n# Example 3: Opaque material (no transparency)\ndef Material \"OpaqueMetal\" {\n    def Shader \"SimPBRShader\" {\n        uniform token info:implementationSource = \"sourceAsset\"\n        uniform asset info:mdl:sourceAsset = @./SimPBR.mdl@\n        uniform token info:mdl:sourceAsset:subIdentifier = \"SimPBR\"\n        \n        # No transparency indicators\n        bool inputs:enable_transmission = false\n        bool inputs:enable_opacity = false\n        float inputs:alpha_constant = 1.0\n        bool inputs:thin_walled = false\n    }\n}"
+              },
+              "name": "Material Transparency Detection",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "# Invalid: Non-watertight transparent mesh with holes\ndef Mesh \"TransparentCube\" {\n    int[] faceVertexCounts = [4, 4, 4, 4, 4]  # Missing one face\n    int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 0, 4, 7, 3, 1, 5, 6, 2, 0, 1, 5, 4]\n    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0), (0,0,1), (1,0,1), (1,1,1), (0,1,1)]\n    # Missing top face: [3, 2, 6, 7]\n    # This mesh has a hole and should not be used with transparent materials\n}\n\n# Valid: Watertight transparent mesh\ndef Mesh \"TransparentCube\" {\n    int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]  # All 6 faces present\n    int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 0, 4, 7, 3, 1, 5, 6, 2, 0, 1, 5, 4, 3, 2, 6, 7]\n    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0), (0,0,1), (1,0,1), (1,1,1), (0,1,1)]\n    # All faces present - watertight\n}"
+              },
+              "name": "Mesh Topology Examples",
+              "result": "success"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.016": {
+          "code": "com.nvidia.simready.VG.016",
+          "version": null,
+          "name": "usdgeom-mesh-colocated-points",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vg-016",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-colocated-points.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-colocated-points.md"
+          },
+          "message": "Each vertex position should be unique",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.025": {
+          "code": "com.nvidia.simready.VG.025",
+          "version": null,
+          "name": "asset-origin-positioning",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/asset-origin-positioning.html",
+            "internal_path": "visualization/geometry/requirements/asset-origin-positioning.md"
+          },
+          "message": "Geometry shall be defined as such that the asset is correctly positioned and oriented at the origin (0,0,0).",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Xform \"Table_Valid\" ()\n{\n    float3 xformOp:translate = (0, 0, 0)\n    float3 xformOp:rotateXYZ = (0, 0, 0)\n    float3 xformOp:scale = (1, 1, 1)\n    uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\", \"xformOp:scale\"]\n\n    def Cube \"TableTop\" {\n        float3 xformOp:translate = (0, 0, 0.6)\n        float3 xformOp:scale = (1, 1, 0.2)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:scale\"]\n    }\n}"
+              },
+              "name": "Asset positioned correctly at origin",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Xform \"Table_Invalid\" (\n)\n{\n    float3 xformOp:translate = (0, 0, 0.6)  # Asset offset from origin by default\n    uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n    def Cube \"TableTop\" {\n        float3 xformOp:scale = (1, 1, 0.2)\n        uniform token[] xformOpOrder = [\"xformOp:scale\"]\n    }\n}"
+              },
+              "name": "Asset with non-identity default transforms",
+              "result": "failure"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.009": {
+          "code": "com.nvidia.simready.VG.009",
+          "version": null,
+          "name": "usdgeom-mesh-primvar-indexing",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vg-009",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-primvar-indexing.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-primvar-indexing.md"
+          },
+          "message": "Use indexed primvars when values are repeated",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.005": {
+          "code": "com.nvidia.simready.VG.005",
+          "version": null,
+          "name": "usdgeom-boundable-size",
+          "compatibility": "rtx",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-boundable-size.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-boundable-size.md"
+          },
+          "message": "Meshes should maintain appropriate scale and boundary volumes",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.026": {
+          "code": "com.nvidia.simready.VG.026",
+          "version": null,
+          "name": "asset-pivot-placement",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/asset-pivot-placement.html",
+            "internal_path": "visualization/geometry/requirements/asset-pivot-placement.md"
+          },
+          "message": "The pivot point of an asset should be positioned logically: at the center of the object's base for ground plane objects, and at the center of rotation for objects that rotate around specific points.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.MESH.001": {
+          "code": "com.nvidia.simready.VG.MESH.001",
+          "version": null,
+          "name": "geom-shall-be-mesh",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/geom-shall-be-mesh.html",
+            "internal_path": "visualization/geometry/requirements/geom-shall-be-mesh.md"
+          },
+          "message": "All geometry shall be represented as non-subdivided mesh primitives using the UsdGeomMesh schema.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"ValidGeometry\" {\n    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0)]\n    int[] faceVertexCounts = [4]\n    int[] faceVertexIndices = [0, 1, 2, 3]\n    normal3f[] primvars:normals = [(0, 0, 1)]\n    uniform token primvars:normals:interpolation = \"uniform\"\n}"
+              },
+              "name": "Standard mesh geometry",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Mesh \"TriangulatedMesh\" {\n    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0)]\n    int[] faceVertexCounts = [3, 3]\n    int[] faceVertexIndices = [0, 1, 2, 0, 2, 3]\n    normal3f[] primvars:normals = [(0, 0, 1), (0, 0, 1)]\n    uniform token primvars:normals:interpolation = \"uniform\"\n}"
+              },
+              "name": "Triangulated mesh",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Points \"InvalidPointCloud\" {\n    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0)]\n}"
+              },
+              "name": "Point cloud (not supported)",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "#usda 1.0\n\ndef Sphere \"InvalidImplicit\" {\n    double radius = 1.0\n}"
+              },
+              "name": "Implicit surface (not supported)",
+              "result": "failure"
+            }
+          ]
+        },
+        "com.nvidia.simready.VG.028": {
+          "code": "com.nvidia.simready.VG.028",
+          "version": null,
+          "name": "usdgeom-mesh-normals-must-be-valid",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-normals-must-be-valid.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-normals-must-be-valid.md"
+          },
+          "message": "Mesh normals values must be valid to produce correct shading.",
+          "examples": []
+        },
+        "com.nvidia.simready.VG.021": {
+          "code": "com.nvidia.simready.VG.021",
+          "version": null,
+          "name": "usdgeom-mesh-triangulation",
+          "compatibility": "core-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/geometry/requirements/usdgeom-mesh-triangulation.html",
+            "internal_path": "visualization/geometry/requirements/usdgeom-mesh-triangulation.md"
+          },
+          "message": "Meshes must be triangulated for optimal rendering performance and compatibility when considering automatic collider creation (convex-hull, convex-decomposition, etc...). Triangulating mesh will provide predictable results versus n-gons.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.hierarchy": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.HI.010"
+      ],
+      "domain": "hierarchy",
+      "requirements": {
+        "com.nvidia.simready.HI.003": {
+          "code": "com.nvidia.simready.HI.003",
+          "version": null,
+          "name": "root-is-xformable",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/root-is-xformable.html",
+            "internal_path": "hierarchy/requirements/root-is-xformable.md"
+          },
+          "message": "The root prim of a hierarchy must be transformable, meaning its' prim type must inherit from UsdGeomXformable and be capable of receiving transform operations.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.006": {
+          "code": "com.nvidia.simready.HI.006",
+          "version": "0.1.0",
+          "name": "placeable-posable-are-xformable",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/placeable-posable-are-xformable.html",
+            "internal_path": "hierarchy/requirements/placeable-posable-are-xformable.md"
+          },
+          "message": "All prims representing distinct objects or groups that require placement, posing or animation shall inherit from UsdGeomXformable.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.001": {
+          "code": "com.nvidia.simready.HI.001",
+          "version": null,
+          "name": "hierarchy-has-root",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/hierarchy-has-root.html",
+            "internal_path": "hierarchy/requirements/hierarchy-has-root.md"
+          },
+          "message": "All prims in the hierarchy must be direct or indirect descendents of a single root root prim, preventing scattered or disconnected Xform hierarchies.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.005": {
+          "code": "com.nvidia.simready.HI.005",
+          "version": null,
+          "name": "xform-common-api-usage",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/xform-common-api-usage.html",
+            "internal_path": "hierarchy/requirements/xform-common-api-usage.md"
+          },
+          "message": "Transformations (translate, rotate, scale, pivot) on prims that are intended to be translated, rotated or scaled by users (e.g. the root prim of an asset) should conform to the UsdGeomXformCommonAPI.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.002": {
+          "code": "com.nvidia.simready.HI.002",
+          "version": null,
+          "name": "exclusive-xform-parent-for-usdgeom",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/exclusive-xform-parent-for-usdgeom.html",
+            "internal_path": "hierarchy/requirements/exclusive-xform-parent-for-usdgeom.md"
+          },
+          "message": "Every UsdGeomGprim must have a parent Xform with specific transform operations and hierarchy constraints.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.008": {
+          "code": "com.nvidia.simready.HI.008",
+          "version": null,
+          "name": "logical-geometry-grouping",
+          "compatibility": "other",
+          "tags": [
+            "unknown"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/logical-geometry-grouping.html",
+            "internal_path": "hierarchy/requirements/logical-geometry-grouping.md"
+          },
+          "message": "Geometry should be grouped under parent Xforms in a way that is logical for the object's structure and intended use in layouts or simulations.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.004": {
+          "code": "com.nvidia.simready.HI.004",
+          "version": null,
+          "name": "stage-has-default-prim",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/stage-has-default-prim.html",
+            "internal_path": "hierarchy/requirements/stage-has-default-prim.md"
+          },
+          "message": "Stage must specify a default prim to define the root entry point.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.010": {
+          "code": "com.nvidia.simready.HI.010",
+          "version": null,
+          "name": "undefined-prims",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "hi-010",
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/undefined-prims.html",
+            "internal_path": "hierarchy/requirements/undefined-prims.md"
+          },
+          "message": "Assets must not contain undefined prims (overs)",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.007": {
+          "code": "com.nvidia.simready.HI.007",
+          "version": null,
+          "name": "dummy-requirement",
+          "compatibility": "other",
+          "tags": [
+            "unknown"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/dummy-requirement.html",
+            "internal_path": "hierarchy/requirements/dummy-requirement.md"
+          },
+          "message": "This is a placeholder requirement to maintain sequential numbering in the hierarchy requirements.",
+          "examples": []
+        },
+        "com.nvidia.simready.HI.009": {
+          "code": "com.nvidia.simready.HI.009",
+          "version": null,
+          "name": "kinematic-chain-hierarchy",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "hierarchy/requirements/kinematic-chain-hierarchy.html",
+            "internal_path": "hierarchy/requirements/kinematic-chain-hierarchy.md"
+          },
+          "message": "For assets (e.g., a robot with multiple articulated joints), the hierarchy should reflect the kinematic chain, with appropriate Xforms for each transformable link.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.materials": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.VM.PS.001",
+        "com.nvidia.simready:com.nvidia.simready.VM.BIND.001",
+        "com.nvidia.simready:com.nvidia.simready.VM.BIND.002",
+        "com.nvidia.simready:com.nvidia.simready.VM.MDL.001",
+        "com.nvidia.simready:com.nvidia.simready.VM.MDL.002",
+        "com.nvidia.simready:com.nvidia.simready.VM.TEX.001"
+      ],
+      "domain": "materials",
+      "requirements": {
+        "com.nvidia.simready.VM.PS.001": {
+          "code": "com.nvidia.simready.VM.PS.001",
+          "version": null,
+          "name": "material-preview-surface",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vm-ps-001",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-preview-surface.html",
+            "internal_path": "visualization/materials/requirements/material-preview-surface.md"
+          },
+          "message": "Material attributes must comply with the UsdPreviewSurface specification to ensure consistent rendering and viewer compatibility.",
+          "examples": []
+        },
+        "com.nvidia.simready.VM.BIND.001": {
+          "code": "com.nvidia.simready.VM.BIND.001",
+          "version": null,
+          "name": "material-bind-scope",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vm-bind-001",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-bind-scope.html",
+            "internal_path": "visualization/materials/requirements/material-bind-scope.md"
+          },
+          "message": "Material bindings must use appropriate scope to ensure proper material assignment and inheritance.",
+          "examples": []
+        },
+        "com.nvidia.simready.VM.TEX.002": {
+          "code": "com.nvidia.simready.VM.TEX.002",
+          "version": null,
+          "name": "material-texture-colorspace",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-texture-colorspace.html",
+            "internal_path": "visualization/materials/requirements/material-texture-colorspace.md"
+          },
+          "message": "Each PBR texture channel must use the correct color space.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "def Material \"ValidMaterial\"\n{\n    token outputs:surface.connect = </ValidMaterial/PBRShader.outputs:surface>\n    \n    def Shader \"PBRShader\"\n    {\n        uniform token info:id = \"UsdPreviewSurface\"\n        color3f inputs:diffuseColor.connect = </ValidMaterial/diffuseTexture.outputs:rgb>\n        float inputs:metallic.connect = </ValidMaterial/metallicTexture.outputs:r>\n        float inputs:roughness.connect = </ValidMaterial/roughnessTexture.outputs:r>\n        normal3f inputs:normal.connect = </ValidMaterial/normalTexture.outputs:rgb>\n    }\n    \n    \n    def Shader \"metallicTexture\"\n    {\n        uniform token info:id = \"UsdUVTexture\"\n        asset inputs:file = @textures/metallic.png@\n        token inputs:sourceColorSpace = \"raw\"  # Metallic in linear/raw\n        float2 inputs:st.connect = </ValidMaterial/PrimvarReader_st.outputs:result>\n    }\n    \n    def Shader \"roughnessTexture\"\n    {\n        uniform token info:id = \"UsdUVTexture\"\n        asset inputs:file = @textures/roughness.png@\n        token inputs:sourceColorSpace = \"raw\"  # Roughness in linear/raw\n        float2 inputs:st.connect = </ValidMaterial/PrimvarReader_st.outputs:result>\n    }\n    \n    def Shader \"normalTexture\"\n    {\n        uniform token info:id = \"UsdUVTexture\"\n        asset inputs:file = @textures/normal.png@  # 8-bit normal map texture\n        token inputs:sourceColorSpace = \"raw\"      # Prevent SRGB transformation\n        float4 inputs:scale = (2, 2, 2, 1)        # Required for 8-bit textures\n        float4 inputs:bias = (-1, -1, -1, 0)      # Required for 8-bit textures\n        float2 inputs:st.connect = </ValidMaterial/PrimvarReader_st.outputs:result>\n    }\n    \n    def Shader \"PrimvarReader_st\"\n    {\n        uniform token info:id = \"UsdPrimvarReader_float2\"\n        token inputs:varname = \"st\"\n    }\n}"
+              },
+              "name": "\u2705 Valid Example - Correct Color Spaces and Normal Map Settings",
+              "result": "success"
+            }
+          ]
+        },
+        "com.nvidia.simready.VM.BIND.002": {
+          "code": "com.nvidia.simready.VM.BIND.002",
+          "version": null,
+          "name": "material-shader-inputs",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vm-bind-002",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-shader-inputs.html",
+            "internal_path": "visualization/materials/requirements/material-shader-inputs.md"
+          },
+          "message": "Shader inputs must have correct types matching their shader specification to ensure proper material behavior and prevent runtime errors.",
+          "examples": []
+        },
+        "com.nvidia.simready.VM.MDL.001": {
+          "code": "com.nvidia.simready.VM.MDL.001",
+          "version": null,
+          "name": "material-mdl-source-asset",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vm-mdl-001",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-mdl-source-asset.html",
+            "internal_path": "visualization/materials/requirements/material-mdl-source-asset.md"
+          },
+          "message": "MDL material source assets must be properly referenced and accessible to ensure material loading and rendering.",
+          "examples": []
+        },
+        "com.nvidia.simready.VM.MDL.002": {
+          "code": "com.nvidia.simready.VM.MDL.002",
+          "version": null,
+          "name": "material-mdl-schema",
+          "compatibility": "kit-107+",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "vm-mdl-002",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-mdl-schema.html",
+            "internal_path": "visualization/materials/requirements/material-mdl-schema.md"
+          },
+          "message": "MDL Shaders must standard OpenUSD shader source attributes to ensure compatibility.",
+          "examples": []
+        },
+        "com.nvidia.simready.VM.TEX.001": {
+          "code": "com.nvidia.simready.VM.TEX.001",
+          "version": null,
+          "name": "material-texture-maxsize",
+          "compatibility": "open-usd",
+          "tags": [
+            "performance"
+          ],
+          "validator": "vm-tex-001",
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-texture-maxsize.html",
+            "internal_path": "visualization/materials/requirements/material-texture-maxsize.md"
+          },
+          "message": "Texture dimensions must not exceed 16,384 pixels on either axis to ensure optimal performance and memory usage in simulation environments.",
+          "examples": []
+        },
+        "com.nvidia.simready.VM.MAT.001": {
+          "code": "com.nvidia.simready.VM.MAT.001",
+          "version": null,
+          "name": "material-assignment",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "visualization/materials/requirements/material-assignment.html",
+            "internal_path": "visualization/materials/requirements/material-assignment.md"
+          },
+          "message": "Each renderable GPrim must have a computed material bound to it",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "def \"MyAsset\" (\n    kind = \"component\"\n)\n{\n    def Scope \"Materials\" () {\n        def Material \"DefaultMat\"\n        {\n            token outputs:surface.connect = </MyAsset/Materials/DefaultMat/PBRShader.outputs:surface>\n            \n            def Shader \"PreviewSurface\"\n            {\n                uniform token info:id = \"UsdPreviewSurface\"\n                color3f inputs:diffuseColor = (0.18, 0.18, 0.18)\n            }\n        }\n    }\n\n    def Scope \"Geometry\" () {\n        def Mesh \"Cube\" (\n            prepend apiSchemas = [\"MaterialBindingAPI\"]\n        )\n        {\n            rel material:binding = </MyAsset/Materials/DefaultMat>\n        }\n    }\n}"
+              },
+              "name": "\u2705 Valid Example",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "def \"MyAsset\" (\n    kind = \"component\"\n)\n{\n    def Mesh \"Cube\"  # No material binding\n    {\n        # Missing material assignment\n    }\n}"
+              },
+              "name": "\u274c Invalid Example",
+              "result": "success"
+            }
+          ]
+        }
+      }
+    },
+    "com.nvidia.simready.naming_paths": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.NP.006",
+        "com.nvidia.simready:com.nvidia.simready.NP.001",
+        "com.nvidia.simready:com.nvidia.simready.NP.007",
+        "com.nvidia.simready:com.nvidia.simready.NP.002",
+        "com.nvidia.simready:com.nvidia.simready.NP.008",
+        "com.nvidia.simready:com.nvidia.simready.NP.004",
+        "com.nvidia.simready:com.nvidia.simready.NP.003",
+        "com.nvidia.simready:com.nvidia.simready.NP.005"
+      ],
+      "domain": "naming_paths",
+      "requirements": {
+        "com.nvidia.simready.NP.006": {
+          "code": "com.nvidia.simready.NP.006",
+          "version": null,
+          "name": "metadata-location",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-006",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/metadata-location.html",
+            "internal_path": "core/naming_paths/requirements/metadata-location.md"
+          },
+          "message": "Asset metadata must be stored in the USD file or a sidecar JSON file",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.001": {
+          "code": "com.nvidia.simready.NP.001",
+          "version": null,
+          "name": "prim-naming-convention",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-001",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/prim-naming-convention.html",
+            "internal_path": "core/naming_paths/requirements/prim-naming-convention.md"
+          },
+          "message": "Prims shall follow consistent naming conventions",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.007": {
+          "code": "com.nvidia.simready.NP.007",
+          "version": null,
+          "name": "relative-paths",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-007",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/relative-paths.html",
+            "internal_path": "core/naming_paths/requirements/relative-paths.md"
+          },
+          "message": "All references must use relative paths",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.002": {
+          "code": "com.nvidia.simready.NP.002",
+          "version": null,
+          "name": "file-naming-convention",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-002",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/file-naming-convention.html",
+            "internal_path": "core/naming_paths/requirements/file-naming-convention.md"
+          },
+          "message": "USD files shall follow consistent naming conventions",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.008": {
+          "code": "com.nvidia.simready.NP.008",
+          "version": null,
+          "name": "assetpath-validation",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-008",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/assetpath-validation.html",
+            "internal_path": "core/naming_paths/requirements/assetpath-validation.md"
+          },
+          "message": "All asset, reference, and payload paths must resolve to files that exist",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.004": {
+          "code": "com.nvidia.simready.NP.004",
+          "version": null,
+          "name": "path-length-limits",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-004",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/path-length-limits.html",
+            "internal_path": "core/naming_paths/requirements/path-length-limits.md"
+          },
+          "message": "File and directory paths shall not exceed platform limits",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.003": {
+          "code": "com.nvidia.simready.NP.003",
+          "version": null,
+          "name": "directory-structure",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-003",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/directory-structure.html",
+            "internal_path": "core/naming_paths/requirements/directory-structure.md"
+          },
+          "message": "Asset directories shall use consistent naming and logical organization",
+          "examples": []
+        },
+        "com.nvidia.simready.NP.005": {
+          "code": "com.nvidia.simready.NP.005",
+          "version": null,
+          "name": "asset-folder-structure",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "np-005",
+          "parameters": [],
+          "metadata": {
+            "path": "core/naming_paths/requirements/asset-folder-structure.html",
+            "internal_path": "core/naming_paths/requirements/asset-folder-structure.md"
+          },
+          "message": "Assets must follow a specific folder structure with the asset name as the root folder",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.nonvisual_materials": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.NVM.002",
+        "com.nvidia.simready:com.nvidia.simready.NVM.003",
+        "com.nvidia.simready:com.nvidia.simready.NVM.001",
+        "com.nvidia.simready:com.nvidia.simready.NVM.006"
+      ],
+      "domain": "nonvisual_materials",
+      "requirements": {
+        "com.nvidia.simready.NVM.004": {
+          "code": "com.nvidia.simready.NVM.004",
+          "version": null,
+          "name": "material-binding",
+          "compatibility": "rtx",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "nonvisual_sensors/nonvisual_materials/requirements/material-binding.html",
+            "internal_path": "nonvisual_sensors/nonvisual_materials/requirements/material-binding.md"
+          },
+          "message": "Attributes must be on bound materials",
+          "examples": []
+        },
+        "com.nvidia.simready.NVM.002": {
+          "code": "com.nvidia.simready.NVM.002",
+          "version": null,
+          "name": "material-base",
+          "compatibility": "rtx",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "nvm-002",
+          "parameters": [],
+          "metadata": {
+            "path": "nonvisual_sensors/nonvisual_materials/requirements/material-base.html",
+            "internal_path": "nonvisual_sensors/nonvisual_materials/requirements/material-base.md"
+          },
+          "message": "Materials must specify a base material type",
+          "examples": []
+        },
+        "com.nvidia.simready.NVM.003": {
+          "code": "com.nvidia.simready.NVM.003",
+          "version": null,
+          "name": "material-coating",
+          "compatibility": "rtx",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "nvm-003",
+          "parameters": [],
+          "metadata": {
+            "path": "nonvisual_sensors/nonvisual_materials/requirements/material-coating.html",
+            "internal_path": "nonvisual_sensors/nonvisual_materials/requirements/material-coating.md"
+          },
+          "message": "Materials must specify surface coating",
+          "examples": []
+        },
+        "com.nvidia.simready.NVM.001": {
+          "code": "com.nvidia.simready.NVM.001",
+          "version": null,
+          "name": "material-attributes",
+          "compatibility": "rtx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "nvm-001",
+          "parameters": [],
+          "metadata": {
+            "path": "nonvisual_sensors/nonvisual_materials/requirements/material-attributes.html",
+            "internal_path": "nonvisual_sensors/nonvisual_materials/requirements/material-attributes.md"
+          },
+          "message": "Materials must specify additional \"non-visual\" material attributes",
+          "examples": []
+        },
+        "com.nvidia.simready.NVM.006": {
+          "code": "com.nvidia.simready.NVM.006",
+          "version": null,
+          "name": "material-time",
+          "compatibility": "rtx",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "nvm-006",
+          "parameters": [],
+          "metadata": {
+            "path": "nonvisual_sensors/nonvisual_materials/requirements/material-time.html",
+            "internal_path": "nonvisual_sensors/nonvisual_materials/requirements/material-time.md"
+          },
+          "message": "Properties must not be time-varying",
+          "examples": []
+        },
+        "com.nvidia.simready.NVM.005": {
+          "code": "com.nvidia.simready.NVM.005",
+          "version": null,
+          "name": "material-consistency",
+          "compatibility": "rtx",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "nonvisual_sensors/nonvisual_materials/requirements/material-consistency.html",
+            "internal_path": "nonvisual_sensors/nonvisual_materials/requirements/material-consistency.md"
+          },
+          "message": "Properties must be consistent with visual materials",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.packaging_core": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.PKG.HASH.001",
+        "com.nvidia.simready:com.nvidia.simready.PKG.META.001",
+        "com.nvidia.simready:com.nvidia.simready.PKG.DEF.001"
+      ],
+      "domain": "packaging_core",
+      "requirements": {
+        "com.nvidia.simready.PKG.HASH.001": {
+          "code": "com.nvidia.simready.PKG.HASH.001",
+          "version": null,
+          "name": "hash-object-format",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "_Not yet implemented_",
+          "parameters": [],
+          "metadata": {
+            "path": "packaging/packaging_core/requirements/hash-object-format.html",
+            "internal_path": "packaging/packaging_core/requirements/hash-object-format.md"
+          },
+          "message": "Hash fields MUST be objects containing at least a `sha256` key with lowercase hexadecimal value. Implementations SHOULD also include `blake3` and/or `blake2b` when available, for performance. When `content_hash` or `package_hash` are present, their `sha256` values MUST be computed using the deterministic algorithms defined in this requirement.",
+          "examples": []
+        },
+        "com.nvidia.simready.PKG.META.001": {
+          "code": "com.nvidia.simready.PKG.META.001",
+          "version": null,
+          "name": "metadata-files",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "_Not yet implemented_",
+          "parameters": [],
+          "metadata": {
+            "path": "packaging/packaging_core/requirements/metadata-files.html",
+            "internal_path": "packaging/packaging_core/requirements/metadata-files.md"
+          },
+          "message": "Metadata files MUST be JSON with UTF-8 encoding, use reverse domain naming, and follow write-once semantics",
+          "examples": []
+        },
+        "com.nvidia.simready.PKG.DEF.001": {
+          "code": "com.nvidia.simready.PKG.DEF.001",
+          "version": null,
+          "name": "package-definition",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "_Not yet implemented_",
+          "parameters": [],
+          "metadata": {
+            "path": "packaging/packaging_core/requirements/package-definition.html",
+            "internal_path": "packaging/packaging_core/requirements/package-definition.md"
+          },
+          "message": "Each package MUST have exactly one valid package definition with a globally unique, case-insensitive, immutable identity, placed at the package root alongside a `.metadata/` folder",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.packaging_introspection": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.PKG.BOM.001"
+      ],
+      "domain": "packaging_introspection",
+      "requirements": {
+        "com.nvidia.simready.PKG.BOM.001": {
+          "code": "com.nvidia.simready.PKG.BOM.001",
+          "version": null,
+          "name": "bom-structure",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "_Not yet implemented_",
+          "parameters": [],
+          "metadata": {
+            "path": "packaging/packaging_introspection/requirements/bom-structure.html",
+            "internal_path": "packaging/packaging_introspection/requirements/bom-structure.md"
+          },
+          "message": "The BOM is a metadata file identified by the name `com.nvidia.simready.packaging.bom.json`. It MUST list all content files in the package with per-item fields, using forward-slash relative paths with no duplicates.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.physics_driven_joints": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.DJ.009",
+        "com.nvidia.simready:com.nvidia.simready.DJ.006",
+        "com.nvidia.simready:com.nvidia.simready.DJ.008",
+        "com.nvidia.simready:com.nvidia.simready.DJ.001",
+        "com.nvidia.simready:com.nvidia.simready.DJ.007",
+        "com.nvidia.simready:com.nvidia.simready.DJ.011",
+        "com.nvidia.simready:com.nvidia.simready.DJ.002",
+        "com.nvidia.simready:com.nvidia.simready.DJ.010",
+        "com.nvidia.simready:com.nvidia.simready.DJ.004",
+        "com.nvidia.simready:com.nvidia.simready.DJ.005",
+        "com.nvidia.simready:com.nvidia.simready.DJ.003"
+      ],
+      "domain": "physics_driven_joints",
+      "requirements": {
+        "com.nvidia.simready.DJ.009": {
+          "code": "com.nvidia.simready.DJ.009",
+          "version": null,
+          "name": "robot-schema-links-exist",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckStage",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/robot-schema-links-exist.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/robot-schema-links-exist.md"
+          },
+          "message": "Robot schema links must exist and be properly connected to joints for kinematic chain definition.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.006": {
+          "code": "com.nvidia.simready.DJ.006",
+          "version": null,
+          "name": "drive-joint-value-reasonable",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/drive-joint-value-reasonable.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/drive-joint-value-reasonable.md"
+          },
+          "message": "Drive joint parameters must be within reasonable ranges for stable simulation. The joint parameters should not be excessively big and should be natural numbers.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.008": {
+          "code": "com.nvidia.simready.DJ.008",
+          "version": null,
+          "name": "robot-schema-joint-exist",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckStage",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/robot-schema-joint-exist.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/robot-schema-joint-exist.md"
+          },
+          "message": "Robot schema joints must exist and be properly defined for Isaac Sim integration.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.001": {
+          "code": "com.nvidia.simready.DJ.001",
+          "version": null,
+          "name": "physics-drive-and-joint-state",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/physics-drive-and-joint-state.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/physics-drive-and-joint-state.md"
+          },
+          "message": "Validate that each driven joint has correct drive configuration and joint state, including required limits and consistency checks against the current joint state values.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.007": {
+          "code": "com.nvidia.simready.DJ.007",
+          "version": null,
+          "name": "mimic-api-check",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/mimic-api-check.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/mimic-api-check.md"
+          },
+          "message": "Mimic API configuration must be properly validated for coordinated joint motion.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.011": {
+          "code": "com.nvidia.simready.DJ.011",
+          "version": null,
+          "name": "no-articulation-loops",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckStage",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/no-articulation-loops.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/no-articulation-loops.md"
+          },
+          "message": "The articulation must have no loops and at most one joint between any two bodies. Only joints that participate in the articulation are checked; joints with `physics:excludeFromArticulation = true` are ignored.",
+          "examples": [
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "def Xform \"Body_A\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef Xform \"Body_B\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef Xform \"Body_C\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef PhysicsRevoluteJoint \"Joint_1\"\n{\n    rel physics:body0 = </Body_A>\n    rel physics:body1 = </Body_B>\n}\n\ndef PhysicsRevoluteJoint \"Joint_2\"\n{\n    rel physics:body0 = </Body_B>\n    rel physics:body1 = </Body_C>\n}\n\ndef PhysicsRevoluteJoint \"Joint_3\"\n{\n    rel physics:body0 = </Body_C>\n    rel physics:body1 = </Body_A>\n}"
+              },
+              "name": "Simple loop (cycle)",
+              "result": "failure"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "def Xform \"Body_A\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef Xform \"Body_B\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef Xform \"Body_C\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef PhysicsRevoluteJoint \"Joint_1\"\n{\n    rel physics:body0 = </Body_A>\n    rel physics:body1 = </Body_B>\n}\n\ndef PhysicsRevoluteJoint \"Joint_2\"\n{\n    rel physics:body0 = </Body_B>\n    rel physics:body1 = </Body_C>\n}\n\ndef PhysicsRevoluteJoint \"Joint_3\"\n{\n    rel physics:body0 = </Body_C>\n    rel physics:body1 = </Body_A>\n    bool physics:excludeFromArticulation = 1    \n}"
+              },
+              "name": "Simple chain (tree)",
+              "result": "success"
+            },
+            {
+              "snippet": {
+                "language": "usd",
+                "content": "def Xform \"Body_A\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef Xform \"Body_B\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef Xform \"Body_C\" (\n    prepend apiSchemas = [\"PhysicsRigidBodyAPI\"]\n)\n{\n}\n\ndef PhysicsRevoluteJoint \"Joint_1\"\n{\n    rel physics:body0 = </Body_A>\n    rel physics:body1 = </Body_B>\n}\n\ndef PhysicsRevoluteJoint \"Joint_2\"\n{\n    rel physics:body0 = </Body_B>\n    rel physics:body1 = </Body_C>\n    bool physics:excludeFromArticulation = 1\n}\n\ndef PhysicsRevoluteJoint \"Joint_3\"\n{\n    rel physics:body0 = </Body_C>\n    rel physics:body1 = </Body_A>\n}"
+              },
+              "name": "Also valid: Simple chain (tree)",
+              "result": "success"
+            }
+          ]
+        },
+        "com.nvidia.simready.DJ.002": {
+          "code": "com.nvidia.simready.DJ.002",
+          "version": null,
+          "name": "joint-has-joint-state-api",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/joint-has-joint-state-api.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/joint-has-joint-state-api.md"
+          },
+          "message": "Driven joints must implement proper joint state API for simulation state management.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.010": {
+          "code": "com.nvidia.simready.DJ.010",
+          "version": null,
+          "name": "check-robot-relationships",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckStage",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/check-robot-relationships.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/check-robot-relationships.md"
+          },
+          "message": "Robot joint and link relationships must be validated for proper kinematic tree structure.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.004": {
+          "code": "com.nvidia.simready.DJ.004",
+          "version": null,
+          "name": "physics-joint-has-drive-or-mimic-api",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/physics-joint-has-drive-or-mimic-api.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/physics-joint-has-drive-or-mimic-api.md"
+          },
+          "message": "PhysX driven joints must implement drive API or mimic functionality for controlled motion.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.005": {
+          "code": "com.nvidia.simready.DJ.005",
+          "version": null,
+          "name": "physics-joint-max-velocity",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/physics-joint-max-velocity.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/physics-joint-max-velocity.md"
+          },
+          "message": "PhysX driven joints must have appropriate maximum velocity limits configured.",
+          "examples": []
+        },
+        "com.nvidia.simready.DJ.003": {
+          "code": "com.nvidia.simready.DJ.003",
+          "version": null,
+          "name": "joint-has-correct-transform-and-state",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": "CheckPrim",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_driven_joints/requirements/joint-has-correct-transform-and-state.html",
+            "internal_path": "physics_bodies/physics_driven_joints/requirements/joint-has-correct-transform-and-state.md"
+          },
+          "message": "Driven joints must maintain correct transform relationships and state consistency.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.physics_graspable": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "domain": "physics_graspable",
+      "requirements": {
+        "com.nvidia.simready.GSP.001": {
+          "code": "com.nvidia.simready.GSP.001",
+          "version": null,
+          "name": "graspable-vector-line",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_graspable/requirements/graspable-vector-line.html",
+            "internal_path": "physics_bodies/physics_graspable/requirements/graspable-vector-line.md"
+          },
+          "message": "In order for an asset to be considered graspable, an asset must have at least 1 line object defined within the asset. A line is at least 2 points in space, and this line must intersect the asset that needs to be grasped by the robotic grippers.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.physics_joints": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.JT.ART.002",
+        "com.nvidia.simready:com.nvidia.simready.JT.ART.004",
+        "com.nvidia.simready:com.nvidia.simready.JT.ART.003",
+        "com.nvidia.simready:com.nvidia.simready.JT.003",
+        "com.nvidia.simready:com.nvidia.simready.JT.002"
+      ],
+      "domain": "physics_joints",
+      "requirements": {
+        "com.nvidia.simready.JT.ART.002": {
+          "code": "com.nvidia.simready.JT.ART.002",
+          "version": null,
+          "name": "articulation-no-nesting",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "jt-art-002",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/articulation-no-nesting.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/articulation-no-nesting.md"
+          },
+          "message": "Articulation roots cannot be nested.",
+          "examples": []
+        },
+        "com.nvidia.simready.JT.ART.004": {
+          "code": "com.nvidia.simready.JT.ART.004",
+          "version": null,
+          "name": "articulation-not-on-static-body",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "jt-art-004",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/articulation-not-on-static-body.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/articulation-not-on-static-body.md"
+          },
+          "message": "Articulations are not allowed on static bodies.",
+          "examples": []
+        },
+        "com.nvidia.simready.JT.001": {
+          "code": "com.nvidia.simready.JT.001",
+          "version": null,
+          "name": "joint-capability",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/joint-capability.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/joint-capability.md"
+          },
+          "message": "Rigid bodies which are not free floating should be connected using joints.",
+          "examples": []
+        },
+        "com.nvidia.simready.JT.ART.001": {
+          "code": "com.nvidia.simready.JT.ART.001",
+          "version": null,
+          "name": "articulation",
+          "compatibility": "open-usd",
+          "tags": [
+            "high-quality"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/articulation.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/articulation.md"
+          },
+          "message": "For stable and fast simulations of kinematic chains, an asset should define an articulation.",
+          "examples": []
+        },
+        "com.nvidia.simready.JT.ART.003": {
+          "code": "com.nvidia.simready.JT.ART.003",
+          "version": null,
+          "name": "articulation-not-on-kinematic-body",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "jt-art-003",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/articulation-not-on-kinematic-body.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/articulation-not-on-kinematic-body.md"
+          },
+          "message": "Articulations are not allowed on kinematic bodies.",
+          "examples": []
+        },
+        "com.nvidia.simready.JT.003": {
+          "code": "com.nvidia.simready.JT.003",
+          "version": null,
+          "name": "joint-no-multiple-body-targets",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "jt-003",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/joint-no-multiple-body-targets.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/joint-no-multiple-body-targets.md"
+          },
+          "message": "Body0 and Body1 relationships must not have more than one target.",
+          "examples": []
+        },
+        "com.nvidia.simready.JT.002": {
+          "code": "com.nvidia.simready.JT.002",
+          "version": null,
+          "name": "joint-body-target-exists",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "jt-002",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_joints/requirements/joint-body-target-exists.html",
+            "internal_path": "physics_bodies/physics_joints/requirements/joint-body-target-exists.md"
+          },
+          "message": "Targets set to Body0 and Body1 relationships must exist.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.physics_materials": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "domain": "physics_materials",
+      "requirements": {
+        "com.nvidia.simready.PMT.001": {
+          "code": "com.nvidia.simready.PMT.001",
+          "version": null,
+          "name": "collider-material-binding",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_materials/requirements/collider-material-binding.html",
+            "internal_path": "physics_bodies/physics_materials/requirements/collider-material-binding.md"
+          },
+          "message": "Every collider (prim with PhysicsCollisionAPI) must have a material:binding:physics relationship to a physics material.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.physics_rigid_bodies": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.RB.005",
+        "com.nvidia.simready:com.nvidia.simready.RB.COL.002",
+        "com.nvidia.simready:com.nvidia.simready.RB.006",
+        "com.nvidia.simready:com.nvidia.simready.RB.009",
+        "com.nvidia.simready:com.nvidia.simready.RB.COL.004",
+        "com.nvidia.simready:com.nvidia.simready.RB.003"
+      ],
+      "domain": "physics_rigid_bodies",
+      "requirements": {
+        "com.nvidia.simready.RB.005": {
+          "code": "com.nvidia.simready.RB.005",
+          "version": null,
+          "name": "rigid-body-no-instancing",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "rb-005",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-no-instancing.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-no-instancing.md"
+          },
+          "message": "Rigid bodies cannot be part of a scene graph instance.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.001": {
+          "code": "com.nvidia.simready.RB.001",
+          "version": null,
+          "name": "rigid-body-capability",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-capability.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-capability.md"
+          },
+          "message": "Assets must contain at least one rigid body",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.007": {
+          "code": "com.nvidia.simready.RB.007",
+          "version": null,
+          "name": "rigid-body-mass",
+          "compatibility": "open-usd",
+          "tags": [
+            "high-quality"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-mass.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-mass.md"
+          },
+          "message": "Rigid bodies _or_ their descendant collision shapes must have a mass specification.",
+          "examples": []
+        },
+        "com.nvidia.simready.PHYSX.COL.002": {
+          "code": "com.nvidia.simready.PHYSX.COL.002",
+          "version": null,
+          "name": "physx-collider-mesh",
+          "compatibility": "physx",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/physx-collider-mesh.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/physx-collider-mesh.md"
+          },
+          "message": "MeshCollisionAPI may only be applied to a UsdGeom Mesh or to a prim that has PhysxMeshMergeCollisionAPI. CollisionAPI is required whenever MeshCollisionAPI is applied.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.011": {
+          "code": "com.nvidia.simready.RB.011",
+          "version": null,
+          "name": "nested-rigid-body-mass",
+          "compatibility": "open-usd",
+          "tags": [
+            "high-quality"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/nested-rigid-body-mass.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/nested-rigid-body-mass.md"
+          },
+          "message": "Every rigid body must have a valid (positive) `physics:mass` on itself or on at least one of its child colliders. Nested rigid body subtrees are excluded from the traversal. Negative mass is always a failure.",
+          "examples": []
+        },
+        "com.nvidia.simready.PHYSX.COL.001": {
+          "code": "com.nvidia.simready.PHYSX.COL.001",
+          "version": null,
+          "name": "physx-collider-capability",
+          "compatibility": "physx",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/physx-collider-capability.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/physx-collider-capability.md"
+          },
+          "message": "CollisionAPI may only be applied to a UsdGeom Gprim or to an Xform that has PhysxMeshMergeCollisionAPI and whose collisionmeshes collection includes at least one Gprim.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.COL.002": {
+          "code": "com.nvidia.simready.RB.COL.002",
+          "version": null,
+          "name": "mesh-collision-api",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "RigidBodyColliderMeshChecker",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/mesh-collision-api.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/mesh-collision-api.md"
+          },
+          "message": "**UsdPhysicsMeshCollisionAPI** may only be applied to **UsdGeom.Mesh** prims, and any prim with MeshCollisionAPI must also have **UsdPhysicsCollisionAPI** applied.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.008": {
+          "code": "com.nvidia.simready.RB.008",
+          "version": null,
+          "name": "rigid-body-detailed-mass",
+          "compatibility": "open-usd",
+          "tags": [
+            "high-quality"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-detailed-mass.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-detailed-mass.md"
+          },
+          "message": "Rigid bodies _or_ their descendent collision shapes may have detailed mass properties including density, center of mass, and inertia tensor. When authored, these detailed mass properties must be internally consistent (see [Validation](#validation)).",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.006": {
+          "code": "com.nvidia.simready.RB.006",
+          "version": null,
+          "name": "rigid-body-no-nesting",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "rb-006",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-no-nesting.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-no-nesting.md"
+          },
+          "message": "Rigid bodies can not be nested unless xformOp reset xform stack is used.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.009": {
+          "code": "com.nvidia.simready.RB.009",
+          "version": null,
+          "name": "rigid-body-schema-no-skew-matrix",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "rb-009",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-schema-no-skew-matrix.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-schema-no-skew-matrix.md"
+          },
+          "message": "Rigid bodies have to be UsdGeomXformable prims without skew matrix.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.010": {
+          "code": "com.nvidia.simready.RB.010",
+          "version": null,
+          "name": "invisible-collision-mesh-has-purpose-guide",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/invisible-collision-mesh-has-purpose-guide.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/invisible-collision-mesh-has-purpose-guide.md"
+          },
+          "message": "Invisible collision meshes must have their purpose attribute set to 'guide' to be properly excluded from rendering.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.COL.003": {
+          "code": "com.nvidia.simready.RB.COL.003",
+          "version": null,
+          "name": "collider-mesh",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/collider-mesh.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/collider-mesh.md"
+          },
+          "message": "The Mesh Collision API can only be assigned to Mesh Prims.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.012": {
+          "code": "com.nvidia.simready.RB.012",
+          "version": null,
+          "name": "rigid-body-no-nesting-without-joint",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-no-nesting-without-joint.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-no-nesting-without-joint.md"
+          },
+          "message": "Rigid bodies should not be nested unless they are connected by a joint.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.MB.001": {
+          "code": "com.nvidia.simready.RB.MB.001",
+          "version": null,
+          "name": "rigid-body-multibody-capability",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-multibody-capability.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-multibody-capability.md"
+          },
+          "message": "Assets must contain at least two rigid bodies",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.COL.001": {
+          "code": "com.nvidia.simready.RB.COL.001",
+          "version": null,
+          "name": "collider-capability",
+          "compatibility": "open-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/collider-capability.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/collider-capability.md"
+          },
+          "message": "Colliding Gprims must apply the Collision API.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.COL.004": {
+          "code": "com.nvidia.simready.RB.COL.004",
+          "version": null,
+          "name": "collider-non-uniform-scale",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "rb-col-004",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/collider-non-uniform-scale.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/collider-non-uniform-scale.md"
+          },
+          "message": "The collision shape scale must be uniform for the following geometries: Sphere, Capsule, Cylinder, Cone & Points.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.013": {
+          "code": "com.nvidia.simready.RB.013",
+          "version": null,
+          "name": "rigid-body-collider",
+          "compatibility": "open-usd",
+          "tags": [
+            "high-quality"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-collider.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-collider.md"
+          },
+          "message": "Enabled rigid bodies must have collision geometry.",
+          "examples": []
+        },
+        "com.nvidia.simready.RB.003": {
+          "code": "com.nvidia.simready.RB.003",
+          "version": null,
+          "name": "rigid-body-schema-application",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "rb-003",
+          "parameters": [],
+          "metadata": {
+            "path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-schema-application.html",
+            "internal_path": "physics_bodies/physics_rigid_bodies/requirements/rigid-body-schema-application.md"
+          },
+          "message": "Rigid bodies have to be UsdGeomXformable prims.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.semantic_labels": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.SL.NV.002",
+        "com.nvidia.simready:com.nvidia.simready.SL.003",
+        "com.nvidia.simready:com.nvidia.simready.SL.QCODE.001",
+        "com.nvidia.simready:com.nvidia.simready.SL.001"
+      ],
+      "domain": "semantic_labels",
+      "requirements": {
+        "com.nvidia.simready.SL.NV.002": {
+          "code": "com.nvidia.simready.SL.NV.002",
+          "version": null,
+          "name": "semantic-label-time",
+          "compatibility": "rtx",
+          "tags": [
+            "limitation"
+          ],
+          "validator": "sl-nv-001",
+          "parameters": [],
+          "metadata": {
+            "path": "semantic_labels/requirements/semantic-label-time.html",
+            "internal_path": "semantic_labels/requirements/semantic-label-time.md"
+          },
+          "message": "Semantic label attributes must not contain time samples",
+          "examples": []
+        },
+        "com.nvidia.simready.SL.003": {
+          "code": "com.nvidia.simready.SL.003",
+          "version": null,
+          "name": "semantic-label-schema",
+          "compatibility": "open-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "sl-001",
+          "parameters": [],
+          "metadata": {
+            "path": "semantic_labels/requirements/semantic-label-schema.html",
+            "internal_path": "semantic_labels/requirements/semantic-label-schema.md"
+          },
+          "message": "Semantic labels must use the SemanticsLabelsAPI schema",
+          "examples": []
+        },
+        "com.nvidia.simready.SL.QCODE.001": {
+          "code": "com.nvidia.simready.SL.QCODE.001",
+          "version": null,
+          "name": "semantic-label-qcode-valid",
+          "compatibility": "omniverse",
+          "tags": [
+            "correctness"
+          ],
+          "validator": "sl-qcode-001",
+          "parameters": [],
+          "metadata": {
+            "path": "semantic_labels/requirements/semantic-label-qcode-valid.html",
+            "internal_path": "semantic_labels/requirements/semantic-label-qcode-valid.md"
+          },
+          "message": "If the Wikidata ontology is used, Q-Codes must be valid, properly formatted, and retrievable from wikidata.org",
+          "examples": []
+        },
+        "com.nvidia.simready.SL.001": {
+          "code": "com.nvidia.simready.SL.001",
+          "version": null,
+          "name": "semantic-label-capability",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "sl-001",
+          "parameters": [],
+          "metadata": {
+            "path": "semantic_labels/requirements/semantic-label-capability.html",
+            "internal_path": "semantic_labels/requirements/semantic-label-capability.md"
+          },
+          "message": "All geometry prims must be semantically labeled.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.sim_ready": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.SR.001",
+        "com.nvidia.simready:com.nvidia.simready.SR.002"
+      ],
+      "domain": "sim_ready",
+      "requirements": {
+        "com.nvidia.simready.SR.001": {
+          "code": "com.nvidia.simready.SR.001",
+          "version": null,
+          "name": "metadata-whitelist",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "sr-001",
+          "parameters": [],
+          "metadata": {
+            "path": "core/sim_ready/requirements/metadata-whitelist.html",
+            "internal_path": "core/sim_ready/requirements/metadata-whitelist.md"
+          },
+          "message": "The asset stage must contain all required metadata fields",
+          "examples": []
+        },
+        "com.nvidia.simready.SR.002": {
+          "code": "com.nvidia.simready.SR.002",
+          "version": null,
+          "name": "thumbnail-exist",
+          "compatibility": "other",
+          "tags": [
+            "essential"
+          ],
+          "validator": "sr-002",
+          "parameters": [],
+          "metadata": {
+            "path": "core/sim_ready/requirements/thumbnail-exist.html",
+            "internal_path": "core/sim_ready/requirements/thumbnail-exist.md"
+          },
+          "message": "The SimReady asset file should contain a thumbnail that is representative of the asset.",
+          "examples": []
+        }
+      }
+    },
+    "com.nvidia.simready.units": {
+      "kind": "capability",
+      "predecessors": [
+        "com.nvidia.simready"
+      ],
+      "validators": [
+        "com.nvidia.simready:com.nvidia.simready.UN.001",
+        "com.nvidia.simready:com.nvidia.simready.UN.002",
+        "com.nvidia.simready:com.nvidia.simready.UN.006",
+        "com.nvidia.simready:com.nvidia.simready.UN.007"
+      ],
+      "domain": "units",
+      "requirements": {
+        "com.nvidia.simready.UN.003": {
+          "code": "com.nvidia.simready.UN.003",
+          "version": null,
+          "name": "kilograms-per-unit",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/kilograms-per-unit.html",
+            "internal_path": "core/units/requirements/kilograms-per-unit.md"
+          },
+          "message": "Stage must specify kilogramsPerUnit to define the mass unit scale, if physics objects are present in the stage.",
+          "examples": []
+        },
+        "com.nvidia.simready.UN.001": {
+          "code": "com.nvidia.simready.UN.001",
+          "version": null,
+          "name": "upaxis",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "un-001",
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/upaxis.html",
+            "internal_path": "core/units/requirements/upaxis.md"
+          },
+          "message": "Stage must specify upAxis to define the orientation of the stage",
+          "examples": []
+        },
+        "com.nvidia.simready.UN.004": {
+          "code": "com.nvidia.simready.UN.004",
+          "version": null,
+          "name": "corrective-transforms",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/corrective-transforms.html",
+            "internal_path": "core/units/requirements/corrective-transforms.md"
+          },
+          "message": "Must apply corrective transforms for different units",
+          "examples": []
+        },
+        "com.nvidia.simready.UN.002": {
+          "code": "com.nvidia.simready.UN.002",
+          "version": null,
+          "name": "meters-per-unit",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "un-002",
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/meters-per-unit.html",
+            "internal_path": "core/units/requirements/meters-per-unit.md"
+          },
+          "message": "Stage must specify metersPerUnit to define the linear unit scale",
+          "examples": []
+        },
+        "com.nvidia.simready.UN.006": {
+          "code": "com.nvidia.simready.UN.006",
+          "version": null,
+          "name": "upaxis-z",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "un-006",
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/upaxis-z.html",
+            "internal_path": "core/units/requirements/upaxis-z.md"
+          },
+          "message": "Stage must specify upAxis = \"Z\" to define the orientation of the stage",
+          "examples": []
+        },
+        "com.nvidia.simready.UN.007": {
+          "code": "com.nvidia.simready.UN.007",
+          "version": null,
+          "name": "meters-per-unit-1",
+          "compatibility": "core-usd",
+          "tags": [
+            "essential"
+          ],
+          "validator": "un-007",
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/meters-per-unit-1.html",
+            "internal_path": "core/units/requirements/meters-per-unit-1.md"
+          },
+          "message": "Stage must specify metersPerUnit = 1.0 to define the linear unit scale",
+          "examples": []
+        },
+        "com.nvidia.simready.UN.005": {
+          "code": "com.nvidia.simready.UN.005",
+          "version": null,
+          "name": "timecodes-per-second",
+          "compatibility": "core-usd",
+          "tags": [
+            "correctness"
+          ],
+          "validator": null,
+          "parameters": [],
+          "metadata": {
+            "path": "core/units/requirements/timecodes-per-second.html",
+            "internal_path": "core/units/requirements/timecodes-per-second.md"
+          },
+          "message": "Stage must specify timeCodesPerSecond, if timesamples are present in the stage.",
+          "examples": []
+        }
+      }
+    }
+  }
+}
