@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""
+usv_ros_bridge.py — Isaac Sim USV simülasyonu ile ROS 2 Humble arasında köprü düğümü.
+
+Sistem Python'u (3.10) + ROS 2 Humble ile çalışır; Isaac Sim ile yerel UDP üzerinden konuşur
+(bkz. sim_link.py). Gerçek teknedeki topic isimlerini, mesaj tiplerini, frame'leri ve QoS'u kullanır;
+böylece Nav2, usv_gnc ve algılama zinciri değişmeden simülasyonda çalışır.
+
+Çalıştırma (Isaac Sim'den AYRI bir terminalde, isaacsim-env etkin DEĞİLKEN):
+    source /opt/ros/humble/setup.bash
+    cd ~/usv_sim
+    python3 usv_ros_bridge.py
+    # örnek parametreler:
+    python3 usv_ros_bridge.py --ros-args -p publish_odom:=false -p noise:=false
+
+Yayınlanan:  /clock  /odom  /tf (odom->base_link)  /tf_static  /imu/data  /gnss  /gnss_pose
+             /filter/positionlla  /filter/quaternion  /filter/euler  /filter/twist  /filter/velocity
+             /sim/ground_truth/odom (gürültüsüz, değerlendirme için)
+Dinlenen:    /gnc/ap_joy_auto  /gnc/ap_joy_manual  (sensor_msgs/Joy; axes[0]=sol, -axes[2]=sağ)
+
+Parametreler (--ros-args -p ad:=değer):
+    publish_clock (true)    /clock yayınla; sizin düğümleriniz use_sim_time:=true ile çalışmalı
+    publish_odom (true)     /odom + odom->base_link TF. Kendi Xsens->odom düğümünüzü çalıştıracaksanız false.
+    publish_static_tf (true) base_link->imu_link/rslidar/zed_camera_link ve map->odom (bag'deki değerler)
+    noise (true)            sensörlere Xsens/RTK benzeri gürültü ekle
+    gnss_rate (4.0)         /gnss yayın hızı [Hz]
+    max_rate (400.0)        yüksek hızlı topic'lerin üst sınırı [Hz] (odom, imu, tf, gnss_pose, filter/*)
+    datum_lat/lon/alt       ENU orijini (varsayılan: parkur orijini = bag'deki test alanı)
+    sim_host, state_port (47001), cmd_port (47002)
+"""
+import os
+import sys
+
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
+
+from builtin_interfaces.msg import Time
+from geometry_msgs.msg import (PoseStamped, QuaternionStamped, TransformStamped, TwistStamped,
+                               Vector3Stamped)
+from nav_msgs.msg import Odometry
+from rosgraph_msgs.msg import Clock
+from sensor_msgs.msg import Imu, Joy, NavSatFix, NavSatStatus
+from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bridge_core as bc  # noqa: E402
+import sim_link  # noqa: E402
+
+
+def to_time(t):
+    s, ns = bc.stamp(t)
+    return Time(sec=s, nanosec=ns)
+
+
+class UsvRosBridge(Node):
+    def __init__(self):
+        super().__init__("usv_sim_bridge")
+        p = self.declare_parameter
+        self.publish_clock = p("publish_clock", True).value
+        self.publish_odom = p("publish_odom", True).value
+        self.publish_static = p("publish_static_tf", True).value
+        self.noise = p("noise", True).value
+        self.gnss_rate = float(p("gnss_rate", 4.0).value)
+        self.max_rate = float(p("max_rate", 400.0).value)
+        datum = (float(p("datum_lat", bc.DEFAULT_DATUM[0]).value),
+                 float(p("datum_lon", bc.DEFAULT_DATUM[1]).value),
+                 float(p("datum_alt", bc.DEFAULT_DATUM[2]).value))
+        host = p("sim_host", "127.0.0.1").value
+        sport = int(p("state_port", sim_link.DEFAULT_STATE_PORT).value)
+        cport = int(p("cmd_port", sim_link.DEFAULT_CMD_PORT).value)
+
+        self.sensors = bc.SensorModel(seed=1, datum=datum)
+        self.link = sim_link.BridgeSide(host, sport, cport)
+
+        qos = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=10,
+                         reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE)
+        P = self.create_publisher
+        self.pub_clock = P(Clock, "/clock", qos) if self.publish_clock else None
+        self.pub_odom = P(Odometry, "/odom", qos) if self.publish_odom else None
+        self.pub_gt = P(Odometry, "/sim/ground_truth/odom", qos)
+        self.pub_imu = P(Imu, "/imu/data", qos)
+        self.pub_gnss = P(NavSatFix, "/gnss", qos)
+        self.pub_gnss_pose = P(PoseStamped, "/gnss_pose", qos)
+        self.pub_lla = P(Vector3Stamped, "/filter/positionlla", qos)
+        self.pub_quat = P(QuaternionStamped, "/filter/quaternion", qos)
+        self.pub_euler = P(Vector3Stamped, "/filter/euler", qos)
+        self.pub_ftwist = P(TwistStamped, "/filter/twist", qos)
+        self.pub_fvel = P(Vector3Stamped, "/filter/velocity", qos)
+        self.tf = TransformBroadcaster(self) if self.publish_odom else None
+        if self.publish_static:
+            self.static_tf = StaticTransformBroadcaster(self)
+            self.static_tf.sendTransform([self._tf(parent, child, xyz, q_xyzw, Time())
+                                          for parent, child, xyz, q_xyzw in bc.STATIC_TF])
+
+        for topic in ("/gnc/ap_joy_auto", "/gnc/ap_joy_manual"):
+            self.create_subscription(Joy, topic, self.on_joy, qos)
+
+        self.last_hi = -1e9
+        self.last_gnss = -1e9
+        self.n_state = 0
+        self.n_joy = 0
+        self.last_t = None
+        self.create_timer(0.002, self.tick)
+        self.create_timer(5.0, self.report)
+        self.get_logger().info(
+            f"Köprü hazır: durum <- :{sport}, komut -> {host}:{cport} | clock={self.publish_clock} "
+            f"odom={self.publish_odom} static_tf={self.publish_static} gürültü={self.noise} "
+            f"datum=({datum[0]:.7f}, {datum[1]:.7f}, {datum[2]:.1f})")
+
+    # ------------------------------------------------------------------ yardımcılar
+    def _tf(self, parent, child, xyz, q_xyzw, t):
+        m = TransformStamped()
+        m.header.stamp = t
+        m.header.frame_id = parent
+        m.child_frame_id = child
+        m.transform.translation.x, m.transform.translation.y, m.transform.translation.z = map(float, xyz)
+        (m.transform.rotation.x, m.transform.rotation.y,
+         m.transform.rotation.z, m.transform.rotation.w) = map(float, q_xyzw)
+        return m
+
+    @staticmethod
+    def _set_quat(msg_q, q_wxyz):
+        msg_q.w, msg_q.x, msg_q.y, msg_q.z = map(float, q_wxyz)
+
+    def _odom_msg(self, o, stamp, child="base_link"):
+        m = Odometry()
+        m.header.stamp = stamp
+        m.header.frame_id = "odom"
+        m.child_frame_id = child
+        m.pose.pose.position.x, m.pose.pose.position.y, m.pose.pose.position.z = map(float, o["pos"])
+        self._set_quat(m.pose.pose.orientation, o["quat"])
+        m.twist.twist.linear.x, m.twist.twist.linear.y, m.twist.twist.linear.z = map(float, o["v_body"])
+        m.twist.twist.angular.x, m.twist.twist.angular.y, m.twist.twist.angular.z = map(float, o["w_body"])
+        return m
+
+    # ------------------------------------------------------------------ giriş: joy -> sim
+    def on_joy(self, msg):
+        left, right = bc.joy_to_lr(list(msg.axes))
+        self.link.send_cmd(left, right)
+        self.n_joy += 1
+
+    # ------------------------------------------------------------------ çıkış: sim -> ROS
+    def tick(self):
+        states = self.link.recv_states()
+        if not states:
+            return
+        for s in states:
+            self.n_state += 1
+            t = s["t"]
+            if self.last_t is not None and t < self.last_t - 1.0:   # simülasyon yeniden başladı
+                self.get_logger().warn("Simülasyon zamanı geri gitti; zamanlayıcılar sıfırlandı.")
+                self.last_hi = self.last_gnss = -1e9
+            self.last_t = t
+            st = to_time(t) if self.publish_clock else self.get_clock().now().to_msg()
+            if self.pub_clock is not None:
+                self.pub_clock.publish(Clock(clock=to_time(t)))
+            if t - self.last_hi >= 1.0 / self.max_rate - 1e-6:
+                self.last_hi = t
+                self.publish_high_rate(s, st)
+            if t - self.last_gnss >= 1.0 / self.gnss_rate - 1e-6:
+                self.last_gnss = t
+                self.publish_gnss(s, st)
+
+    def publish_high_rate(self, s, st):
+        sm = self.sensors
+        gt = sm.ground_truth(s)
+        self.pub_gt.publish(self._odom_msg(gt, st))
+        if self.pub_odom is not None:
+            o = sm.odom(s, noisy=self.noise)
+            self.pub_odom.publish(self._odom_msg(o, st))
+            self.tf.sendTransform(self._tf("odom", "base_link", o["pos"],
+                                           (o["quat"][1], o["quat"][2], o["quat"][3], o["quat"][0]), st))
+        imu = sm.imu(s) if self.noise else dict(quat=gt["quat"], gyro=gt["w_body"], acc=tuple(s["f_body"]))
+        m = Imu()
+        m.header.stamp = st
+        m.header.frame_id = "imu_link"
+        self._set_quat(m.orientation, imu["quat"])
+        m.angular_velocity.x, m.angular_velocity.y, m.angular_velocity.z = map(float, imu["gyro"])
+        m.linear_acceleration.x, m.linear_acceleration.y, m.linear_acceleration.z = map(float, imu["acc"])
+        m.orientation_covariance = [3e-6, 0.0, 0.0, 0.0, 3e-6, 0.0, 0.0, 0.0, 5e-5]
+        m.angular_velocity_covariance = [6e-6, 0.0, 0.0, 0.0, 6e-6, 0.0, 0.0, 0.0, 6e-6]
+        m.linear_acceleration_covariance = [2e-4, 0.0, 0.0, 0.0, 2e-4, 0.0, 0.0, 0.0, 2e-4]
+        self.pub_imu.publish(m)
+
+        lat, lon, alt = bc.enu_to_lla(*s["pos"], datum=sm.datum)
+        gp = PoseStamped()
+        gp.header.stamp = st
+        gp.header.frame_id = "imu_link"
+        gp.pose.position.x, gp.pose.position.y, gp.pose.position.z = lat, lon, alt
+        self._set_quat(gp.pose.orientation, imu["quat"])
+        self.pub_gnss_pose.publish(gp)
+
+        v = Vector3Stamped()
+        v.header = gp.header
+        v.vector.x, v.vector.y, v.vector.z = lat, lon, alt
+        self.pub_lla.publish(v)
+
+        q = QuaternionStamped()
+        q.header = gp.header
+        self._set_quat(q.quaternion, imu["quat"])
+        self.pub_quat.publish(q)
+
+        e = Vector3Stamped()
+        e.header = gp.header
+        e.vector.x, e.vector.y, e.vector.z = bc.euler_deg(imu["quat"])
+        self.pub_euler.publish(e)
+
+        vel = sm.velocity_enu(s) if self.noise else gt["v_world"]
+        tw = TwistStamped()
+        tw.header = gp.header
+        tw.twist.linear.x, tw.twist.linear.y, tw.twist.linear.z = map(float, vel)
+        tw.twist.angular.x, tw.twist.angular.y, tw.twist.angular.z = map(float, imu["gyro"])
+        self.pub_ftwist.publish(tw)
+        fv = Vector3Stamped()
+        fv.header = gp.header
+        fv.vector.x, fv.vector.y, fv.vector.z = map(float, vel)
+        self.pub_fvel.publish(fv)
+
+    def publish_gnss(self, s, st):
+        g = self.sensors.gnss(s) if self.noise else dict(
+            zip(("lat", "lon", "alt"), bc.enu_to_lla(*s["pos"], datum=self.sensors.datum)),
+            cov=[3.24e-4, 0, 0, 0, 3.24e-4, 0, 0, 0, 2.56e-4])
+        m = NavSatFix()
+        m.header.stamp = st
+        m.header.frame_id = "imu_link"
+        m.status.status = NavSatStatus.STATUS_FIX
+        m.status.service = 0
+        m.latitude, m.longitude, m.altitude = float(g["lat"]), float(g["lon"]), float(g["alt"])
+        m.position_covariance = [float(c) for c in g["cov"]]
+        m.position_covariance_type = NavSatFix.COVARIANCE_TYPE_DIAGONAL_KNOWN
+        self.pub_gnss.publish(m)
+
+    def report(self):
+        self.get_logger().info(f"son 5 sn: {self.n_state} durum paketi ({self.n_state / 5:.0f} Hz), "
+                               f"{self.n_joy} joy komutu" +
+                               ("" if self.n_state else " — Isaac Sim 'python usv_sim.py --ros' ile çalışıyor mu?"))
+        self.n_state = 0
+        self.n_joy = 0
+
+
+def main():
+    rclpy.init()
+    node = UsvRosBridge()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.link.close()
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

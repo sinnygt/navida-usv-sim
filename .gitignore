@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Çalıştırınca üretilen dosyalar
+parkur_seed*.json
+gorev_noktalari_seed*.csv
+*.log
+run*.csv
+
+# Editör / sistem
+.vscode/
+.DS_Store
