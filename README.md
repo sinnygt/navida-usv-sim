@@ -12,7 +12,11 @@
 | `course.py` | Şartname parkur üreteci; tek başına da çalışır |
 | `sim_link.py` | Isaac Sim ↔ ROS köprüsü arasındaki yerel UDP protokolü (iki tarafta da kullanılır) |
 | `bridge_core.py` | Koordinat dönüşümleri, Xsens/RTK sensör gürültü modeli, joy eşlemesi (ROS'tan bağımsız) |
+| `usv_sensors.py` | RoboSense Airy 96 RTX LiDAR ve ZED 1 kamera; Isaac'in Humble köprüsüyle `/rslidar_points` ve `/zed_node/...` yayını |
+| `run_sensors.sh` | Sensörlü başlatıcı: Isaac'in Humble kütüphanelerini ayarlar, `usv_sim.py --ros --sensors all` çalıştırır |
 | `usv_ros_bridge.py` | ROS 2 Humble köprü düğümü (sistem Python'u 3.10) |
+| `ros/sim_gnc.py` | GEÇİCİ yedek GNC: görev noktalarına LOS güdüm + usv_gnc benzeri kontrol + allocation → `/gnc/ap_joy_auto` |
+| `ros/course_judge.py` | Parkur hakemi: kapı geçişi, duba çarpması, parkur dışı, hedef teması |
 | `sysid/identify.py` | Bag export'larından tekne hareket modelini tanımlar (`NavidaCatParams` katsayıları buradan) |
 | `parkur_seed<N>.json` | Çalıştırınca üretilir: tüm dubalar ve görev noktaları (yerel ENU + enlem/boylam) |
 | `gorev_noktalari_seed<N>.csv` | Çalıştırınca üretilir: GN1–GN5, dd.ddddddd formatında |
@@ -166,6 +170,29 @@ Yüksek hızlı topic'ler fizik adımında yayınlanır (varsayılan 120 Hz). Ge
 | `datum_lat`, `datum_lon`, `datum_alt` | parkur orijini | ENU orijini; görev noktaları CSV'si de aynı orijinle üretilir |
 | `sim_host`, `state_port`, `cmd_port` | `127.0.0.1`, `47001`, `47002` | Isaac Sim başka makinedeyse `sim_host` (ve simde `--ros-host`) |
 
+### Yedek GNC ile parkur-1 testi (gerçek usv_gnc/Nav2 yokken)
+
+`ros/sim_gnc.py`, gerçek yığının işini aynı topic'lerle taklit eder: `/odom` → LOS güdüm → `/cmd_vel` → hız/dönüş hızı kontrolü → `/gnc/surge_force`, `/gnc/yaw_moment` → allocation (moment kolu 0,40 m, geri itki %40 telafili) → `/gnc/ap_joy_auto` (20 Hz). Görev noktalarını şartnamedeki enlem/boylam dosyasından okur. Engelden kaçınmaz; parkur-1 içindir.
+
+Dört terminal (2–4 için önce `source /opt/ros/humble/setup.bash && cd ~/usv_sim`):
+
+```bash
+# 1) simülasyon (isaacsim-env)
+python usv_sim.py --ros --course-seed 0
+# 2) köprü
+python3 usv_ros_bridge.py
+# 3) hakem
+python3 ros/course_judge.py --ros-args -p course:=parkur_seed0.json
+# 4) yedek GNC (en son başlatın; tekne hemen hareket eder)
+python3 ros/sim_gnc.py --ros-args -p waypoints:=gorev_noktalari_seed0.csv -p parkur:=1
+```
+
+Hakem her kapı geçişini, çarpmayı ve parkur dışına çıkışı terminale yazar; 3. terminalde Ctrl+C ile özet alınır. Canlı izlemek için: `ros2 topic echo /sim/judge`.
+
+Çevrimdışı kapalı çevrim testinde (5 parkur × Hs 0,10 ve 0,25 m) tüm denemelerde parkur-1 4/4 kapı, 0 çarpma, 82–106 sn.
+
+Yedek GNC parametreleri: `speed` (0,8 m/s), `accept_radius` (2,0 m), `lookahead` (4,0 m), `parkur` (1; 0 = tüm GN'ler).
+
 ### Hızlı test
 
 ```bash
@@ -176,6 +203,39 @@ ros2 topic pub -r 20 /gnc/ap_joy_auto sensor_msgs/msg/Joy "{axes: [0.5, 0.0, -0.
 ```
 
 Simülasyon terminalinde mod sütunu `ROS` olmalı. Komut 0,5 sn kesilirse motorlar durur (failsafe, `--ros-timeout`). W/A/S/D'ye basmak ROS komutunu anlık olarak geçersiz kılar.
+
+## LiDAR ve ZED kamera (`--sensors`)
+
+Sensörler Isaac Sim 6.2'nin RTX sensörleriyle üretilir ve Isaac'in kendi ROS 2 Humble köprüsüyle yayınlanır (durum/joy ise eskisi gibi UDP köprüsünden gider). Yerleşim bag'deki `/tf_static` ile aynıdır:
+
+| Sensör | Topic | Frame | TF (base_link'e göre) | Model |
+| --- | --- | --- | --- | --- |
+| RoboSense Airy 96 | `/rslidar_points` (PointCloud2: x, y, z, intensity) | `rslidar` | (0.55, 0, 0.92), yan yatık: kubbe ileri bakar | 96 kanal, 360° × 0–90°, 0.4° × 0.947°, 10 Hz, 0.1–60 m (30 m @ %10), ±3 cm |
+| ZED 1 (sol objektif) | `/zed_node/rgb/image_rect_color`, `/zed_node/rgb/camera_info`, `/zed_node/depth/depth_registered` (32FC1, m) | `zed_left_camera_optical_frame` | (0.55, 0, 0.82) + sol objektif 6 cm | 1280×720, 90° × 59°, derinlik 0.3–20 m |
+
+**base_link:** Sim'de tekne gövdesinin orijini ağırlık merkezidir. Bag TF'inin sensörleri modeldeki direğe oturtması için `/odom` ve `/tf`'te yayınlanan `base_link`, ağırlık merkezinin 0.25 m gerisinde ve 0.32 m altındadır (`NavidaCatParams.base_link_offset`). Hakem bunu `center_offset` parametresiyle (varsayılan 0.25) geri ekler.
+
+```bash
+# Terminal 1 — simülasyon + sensörler (isaacsim-env'i etkinleştirmeye gerek yok; /opt/ros/humble'ı source ETMEYİN)
+cd ~/usv_sim && ./run_sensors.sh                 # = --ros --sensors all
+./run_sensors.sh --sensors lidar                 # sadece LiDAR (daha hafif)
+./run_sensors.sh --sensors all --zed-frame-skip 3
+
+# Terminal 2 — UDP köprüsü (TF, saat, odom, IMU, GNSS) — eskisi gibi
+source /opt/ros/humble/setup.bash && cd ~/usv_sim && python3 usv_ros_bridge.py
+
+# Terminal 3 — kontrol
+source /opt/ros/humble/setup.bash
+ros2 topic hz /rslidar_points                    # ~10 Hz
+ros2 topic hz /zed_node/rgb/image_rect_color
+ros2 run tf2_ros tf2_echo base_link rslidar      # bag değeriyle aynı olmalı
+rviz2                                            # Fixed frame: odom, PointCloud2 /rslidar_points, Image /zed_node/rgb/image_rect_color
+```
+
+Notlar:
+- Sensör zaman damgaları Isaac'in simülasyon saatinden, `/clock` köprüden gelir; ikisi de aynı fizik adımı toplamıdır. Tüm düğümler `use_sim_time:=true` ile çalışmalı.
+- LiDAR kendi teknesini de görür (gerçekteki gibi); detektörün gövde kutusu filtresi bunu ayıklamalı.
+- Airy için hazır Isaac profili olmadığından tarama deseni veri sayfasından kurulmuştur (eşit aralıklı 96 kanal). Gerçek kanal açıları ve yoğunluk eğrisi kalibrasyon dosyasından alınırsa `usv_sensors.py` içindeki `AIRY` / `_airy_attributes()` güncellenebilir.
 
 ## Sistem tanımlamayı yeniden çalıştırma
 
@@ -202,10 +262,12 @@ python3 sysid/identify.py --train ~/Documents/bags/otonom_test2_export \
 | Köprü "0 durum paketi" diyor | Simülasyon `--ros` ile çalışmıyor, ya da portlar farklı. |
 | Mod `ROS-bekliyor` kalıyor | Joy gelmiyor: `ros2 topic hz /gnc/ap_joy_auto`; GNC AUTO modda mı? |
 | Nav2 zaman hatası / TF extrapolation | Düğümler `use_sim_time:=true` ile başlatılmalı. |
+| `/rslidar_points` yok | Simülasyon `./run_sensors.sh` ile mi başladı? Terminalde `[USV] Airy 96 LiDAR` satırı görünmeli. `ROS_DOMAIN_ID` iki tarafta aynı olmalı. |
+| Sensörlü açılışta `libros` / `rclpy` / sembol hatası | Terminal 1'de `/opt/ros/humble` source edilmiş: yeni bir terminal açıp yalnızca `./run_sensors.sh` çalıştırın. |
+| Sensörlerle simülasyon yavaş | `--sensors lidar` ya da `--zed-frame-skip 3`. |
 | Köprüde `rclpy` hatası | Köprüyü isaacsim-env içinde değil, `source /opt/ros/humble/setup.bash` yapılmış ayrı terminalde çalıştırın. |
 
 ## Henüz yapılmayanlar
 
-- LiDAR (`/rslidar_points`) ve ZED kamera yayını
-- Parkur puanlaması (kapı geçişi, çarpma, parkur dışı)
+- Jetson'daki güncel LiDAR duba tespiti, usv_gnc ve Nav2 ile kapalı çevrim test
 - ArduPilot SITL entegrasyonu

@@ -60,6 +60,11 @@ parser.add_argument("--ros-state-port", type=int, default=47001)
 parser.add_argument("--ros-cmd-port", type=int, default=47002)
 parser.add_argument("--ros-timeout", type=float, default=0.5,
                     help="bu kadar saniye komut gelmezse motorlar durur (failsafe)")
+parser.add_argument("--sensors", default="none", choices=["none", "lidar", "zed", "all"],
+                    help="RTX sensörleri + Isaac'in ROS 2 yayını: Airy 96 -> /rslidar_points, ZED 1 -> /zed_node/... "
+                         "(ROS ortam değişkenleri gerekir: ./run_sensors.sh ile başlat)")
+parser.add_argument("--zed-frame-skip", type=int, default=1,
+                    help="ZED yayınında atlanan kare sayısı (1 = her iki kareden biri)")
 args, _ = parser.parse_known_args()
 
 # tekneye göre varsayılan deniz durumu (küçük tekne için sakin göl/liman)
@@ -94,6 +99,7 @@ COURSE = course_mod.generate(args.course_seed) if args.course == "sartname" else
 
 USV_PATH = "/World/USV"
 P = VESSELS[args.vessel]()
+BASE_LINK_OFFSET = np.array(getattr(P, "base_link_offset", (0.0, 0.0, 0.0)), float)
 SMALL = P.length < 3.0
 CAM_BACK = 2.25 * P.length + 1.5
 CAM_UP = 0.9 * P.length + 0.7
@@ -179,6 +185,13 @@ def build_course(stage):
         prims.append((p, b["x"], b["y"]))
     sm.sausage_line(stage, "/World/Course/perimeter", COURSE["perimeter"])
     return prims
+
+
+def _xform_child(stage, path, t):
+    x = UsdGeom.Xform.Define(stage, path)
+    x.ClearXformOpOrder()
+    x.AddTranslateOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Vec3d(*t))
+    return path
 
 
 def build_scene(stage):
@@ -433,6 +446,13 @@ def main():
               f"Kaydedildi: parkur_{tag}.json, gorev_noktalari_{tag}.csv")
     simulation_app.update()
 
+    if args.sensors != "none":
+        import usv_sensors
+        bl = _xform_child(stage, f"{USV_PATH}/base_link", getattr(P, "base_link_offset", (0.0, 0.0, 0.0)))
+        usv_sensors.setup(stage, bl, lidar=args.sensors in ("lidar", "all"), zed=args.sensors in ("zed", "all"),
+                          zed_frame_skip=args.zed_frame_skip)
+        simulation_app.update()
+
     if not args.headless:
         try:
             from omni.kit.viewport.utility import get_active_viewport
@@ -474,8 +494,11 @@ def main():
                 a = (v - state["v_prev"]) / dt
                 state["acc"] = 0.7 * state["acc"] + 0.3 * a
             state["v_prev"] = v.copy()
-            f_body = quat_wxyz_to_rot(q).T @ (state["acc"] + np.array([0.0, 0.0, 9.81]))
-            link.send_state(t, pos, q, v, w, f_body)
+            Rb = quat_wxyz_to_rot(q)
+            f_body = Rb.T @ (state["acc"] + np.array([0.0, 0.0, 9.81]))
+            # ROS'a gövde orijini değil base_link gönderilir (bag TF'i sensörleri doğru yere koysun diye)
+            arm = Rb @ BASE_LINK_OFFSET
+            link.send_state(t, pos + arm, q, v + np.cross(w, arm), w, f_body)
         cmd = ctrl.command(t, yaw, w[2], pos)
         F, T = dyn.compute_wrench(pos, q, v, w, t, cmd, dt)
         bridge.apply(pos, F, T)

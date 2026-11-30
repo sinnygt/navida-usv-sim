@@ -11,3 +11,5 @@ run*.csv
 # Editör / sistem
 .vscode/
 .DS_Store
+_isaac_ref/
+_ref2/

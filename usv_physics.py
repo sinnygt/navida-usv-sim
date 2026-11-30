@@ -230,9 +230,11 @@ class NavidaCatParams(VesselParams):
     windage_center = (0.05, 0.0, 0.30)
     visual_scale = 0.9 / 4.9
 
-    # sensörler (gövde çerçevesi; fotoğraf + tf_static'ten yaklaşık)
+    # sensörler (gövde çerçevesi). base_link, bag'deki tf_static (base_link->rslidar = 0.55, 0, 0.92) LiDAR'ı
+    # direk tepesine oturtacak şekilde seçildi; ZED de aynı TF'e göre (0.55, 0, 0.82) -> direkte, LiDAR'ın 10 cm altı.
     lidar_pos = (0.30, 0.0, 0.60)         # pod'un ön üstünde kısa direk (fotoğraf)
-    camera_pos = (0.385, 0.0, 0.31)       # pod ön yüzü (pod_center.x + boy/2)
+    base_link_offset = (lidar_pos[0] - 0.55, 0.0, lidar_pos[2] - 0.92)   # (-0.25, 0, -0.32): gövde orijinine göre
+    camera_pos = (base_link_offset[0] + 0.55, 0.0, base_link_offset[2] + 0.82)   # (0.30, 0, 0.50)
 
 
 VESSELS = {"navida": NavidaCatParams, "wamv": VesselParams}

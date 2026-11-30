@@ -153,6 +153,13 @@ def generate(seed=0, gate_width=(8.0, 12.0), p1_leg=(14.0, 20.0), p2_length=(40.
             perimeter.append(dict(x=ax + f * (bx - ax), y=ay + f * (by - ay),
                                   yaw=math.degrees(math.atan2(by - ay, bx - ax))))
 
+    # karşılıklı kenar dubaları çiftler halinde üretildi: her çift bir kapı
+    k = 0
+    for b in buoys:
+        if b["type"] == "edge":
+            b["gate"] = k // 2
+            k += 1
+
     for g in gn:
         g["lat"], g["lon"] = enu_to_latlon(g["x"], g["y"], origin)
     for b in buoys:

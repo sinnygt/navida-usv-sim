@@ -225,7 +225,8 @@ def build_navida_boat(stage, root_path, P):
     cx, cy, cz = P.camera_pos
     zed = UsdGeom.Cube.Define(stage, f"{root_path}/zed")
     zed.CreateSizeAttr(1.0)
-    set_pose(zed.GetPrim(), (cx, cy, cz), scale=(0.035, 0.175, 0.032))
+    # kutunun ön yüzü objektif düzleminde (sensör prim'i camera_pos'ta; kutu onun hemen arkasında)
+    set_pose(zed.GetPrim(), (cx - 0.0195, cy, cz), scale=(0.035, 0.175, 0.032))
     bind(zed.GetPrim(), m_black)
     lx, ly, lz = P.lidar_pos
     mast_base = np.array([lx - 0.02, 0.0, pc[2] + ps[2] / 2 - 0.02])

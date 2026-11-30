@@ -27,6 +27,9 @@ STATIC_TF = [
     ("base_link", "rslidar", (0.55, 0.0, 0.92), (0.663135442658876, 2.4358324922010053e-06,
                                                  0.7484994219611155, -2.7493918966180784e-06)),
     ("base_link", "zed_camera_link", (0.55, 0.0, 0.82), (0.0, 0.0, 0.0, 1.0)),
+    # ZED 1 sol objektif + optik çerçeve (zed_wrapper adlandırması; sim görüntüleri bu çerçevede yayınlanır)
+    ("zed_camera_link", "zed_left_camera_frame", (0.0, 0.06, 0.0), (0.0, 0.0, 0.0, 1.0)),
+    ("zed_left_camera_frame", "zed_left_camera_optical_frame", (0.0, 0.0, 0.0), (-0.5, 0.5, -0.5, 0.5)),
     ("map", "odom", (0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)),
 ]
 
