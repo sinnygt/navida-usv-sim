@@ -11,8 +11,8 @@
 | `scene_models.py` | Tekne, armut duba, hedef duba ve sosis duba 3B modelleri (yalnızca `pxr`) |
 | `course.py` | Şartname parkur üreteci; tek başına da çalışır |
 | `sim_link.py` | Isaac Sim ↔ ROS köprüsü arasındaki yerel UDP protokolü (iki tarafta da kullanılır) |
-| `bridge_core.py` | Koordinat dönüşümleri, Xsens/RTK sensör gürültü modeli, joy eşlemesi (ROS'tan bağımsız) |
-| `usv_sensors.py` | RoboSense Airy 96 RTX LiDAR ve ZED 1 kamera; Isaac'in Humble köprüsüyle `/rslidar_points` ve `/zed_node/...` yayını |
+| `bridge_core.py` | Koordinat dönüşümleri, Xsens/RTK sensör gürültü modeli, joy eşlemesi, LiDAR su süzgeci (ROS'tan bağımsız) |
+| `usv_sensors.py` | RoboSense Airy 96 RTX LiDAR ve ZED 1 kamera; Isaac'in Humble köprüsüyle `/rslidar_points_raw` ve `/zed_node/...` yayını |
 | `run_sensors.sh` | Sensörlü başlatıcı: Isaac'in Humble kütüphanelerini ayarlar, `usv_sim.py --ros --sensors all` çalıştırır |
 | `usv_ros_bridge.py` | ROS 2 Humble köprü düğümü (sistem Python'u 3.10) |
 | `ros/sim_gnc.py` | GEÇİCİ yedek GNC: görev noktalarına LOS güdüm + usv_gnc benzeri kontrol + allocation → `/gnc/ap_joy_auto` |
@@ -20,6 +20,7 @@
 | `sysid/identify.py` | Bag export'larından tekne hareket modelini tanımlar (`NavidaCatParams` katsayıları buradan) |
 | `parkur_seed<N>.json` | Çalıştırınca üretilir: tüm dubalar ve görev noktaları (yerel ENU + enlem/boylam) |
 | `gorev_noktalari_seed<N>.csv` | Çalıştırınca üretilir: GN1–GN5, dd.ddddddd formatında |
+| `sim_env.json` | Çalıştırınca üretilir: dalga parametreleri (köprünün LiDAR su süzgeci okur) |
 | `tekne_modeli.png`, `parkur_seed0.png`, `dogrulama.png` | Model, parkur ve bag doğrulama görselleri |
 
 ## Gereksinimler
@@ -27,6 +28,7 @@
 - Ubuntu 22.04 veya 24.04, NVIDIA RTX ekran kartı (bu kurulum: RTX 5070, 12 GB)
 - NVIDIA sürücüsü 580 veya üstü (Blackwell kartlar için `-open` sürüm)
 - Python 3.12 ortamında Isaac Sim 6.2
+- ROS 2 Humble (köprü, yedek GNC, hakem ve RViz için; sistem Python'u 3.10)
 
 ## Kurulum
 
@@ -49,6 +51,9 @@ uv pip install "isaacsim[all,extscache]==6.2.0.0" \
 
 # 4. İlk açılış (EULA'ya "Yes"; shader derlemesi 5–10 dk sürebilir)
 isaacsim
+
+# 5. RViz2 (ROS 1 rviz'i değil)
+sudo apt install ros-humble-rviz2
 ```
 
 ## Çalıştırma
@@ -79,6 +84,9 @@ Terminalde `[USV] Parkur (tohum 0): ...` satırı görünmeli.
 | `--duration` | `0` | Saniye; 0 = pencere kapanana kadar |
 | `--log dosya.csv` | — | Konum, yönelim, hız, motor komutu ve itkiyi kaydet |
 | `--physics-hz` | `120` | Fizik adım frekansı |
+| `--ros` | kapalı | ROS 2 köprüsüyle UDP üzerinden konuş |
+| `--sensors none\|lidar\|zed\|all` | `none` | RTX LiDAR / ZED (`run_sensors.sh` ile başlatın) |
+| `--zed-frame-skip` | `1` | ZED yayınında atlanan kare; 0 = her kare |
 
 Örnekler:
 
@@ -115,7 +123,8 @@ Tüm değerler `usv_physics.py` içindeki `NavidaCatParams` sınıfında.
 | Duba merkezleri arası | 794 mm | CAD |
 | Kesit profili | `section_table` (19 nokta) | CAD önden görünüş |
 | Yanal kayma direnci, roll/pitch atalet, dikey sönüm | — | Varsayım (gerçek ölçümle güncellenmeli) |
-| LiDAR konumu | `lidar_pos = (0.30, 0, 0.60)` | Fotoğraf; gerçek yükseklikle güncellenmeli |
+| LiDAR / ZED konumu | base_link + (0.55, 0, 0.92) / (0.55, 0, 0.82) | Bag `/tf_static` |
+| base_link | Ağırlık merkezinin 0,25 m gerisi, 0,32 m altı (`base_link_offset`) | Bag TF'ini modeldeki direğe oturtacak şekilde |
 
 Bir değeri değiştirince simülasyonu yeniden başlatmak yeterli.
 
@@ -169,6 +178,8 @@ Yüksek hızlı topic'ler fizik adımında yayınlanır (varsayılan 120 Hz). Ge
 | `max_rate` | `400.0` | Yüksek hızlı topic'lerin üst sınırı [Hz] |
 | `datum_lat`, `datum_lon`, `datum_alt` | parkur orijini | ENU orijini; görev noktaları CSV'si de aynı orijinle üretilir |
 | `sim_host`, `state_port`, `cmd_port` | `127.0.0.1`, `47001`, `47002` | Isaac Sim başka makinedeyse `sim_host` (ve simde `--ros-host`) |
+| `lidar_filter` | `true` | `/rslidar_points_raw` → su süzgeci → `/rslidar_points` |
+| `water_margin`, `water_keep` | `0.05`, `0.008` | Su sayılan yükseklik payı [m] ve bırakılan su noktası oranı |
 
 ### Yedek GNC ile parkur-1 testi (gerçek usv_gnc/Nav2 yokken)
 
@@ -219,7 +230,7 @@ Sensörler Isaac Sim 6.2'nin RTX sensörleriyle üretilir ve Isaac'in kendi ROS 
 # Terminal 1 — simülasyon + sensörler (isaacsim-env'i etkinleştirmeye gerek yok; /opt/ros/humble'ı source ETMEYİN)
 cd ~/usv_sim && ./run_sensors.sh                 # = --ros --sensors all
 ./run_sensors.sh --sensors lidar                 # sadece LiDAR (daha hafif)
-./run_sensors.sh --sensors all --zed-frame-skip 3
+./run_sensors.sh --sensors all --zed-frame-skip 0   # ZED her karede (tam)
 
 # Terminal 2 — UDP köprüsü (TF, saat, odom, IMU, GNSS) — eskisi gibi
 source /opt/ros/humble/setup.bash && cd ~/usv_sim && python3 usv_ros_bridge.py
@@ -229,8 +240,12 @@ source /opt/ros/humble/setup.bash
 ros2 topic hz /rslidar_points                    # ~10 Hz
 ros2 topic hz /zed_node/rgb/image_rect_color
 ros2 run tf2_ros tf2_echo base_link rslidar      # bag değeriyle aynı olmalı
-rviz2                                            # Fixed frame: odom, PointCloud2 /rslidar_points, Image /zed_node/rgb/image_rect_color
+rviz2 --ros-args -p use_sim_time:=true           # sim saati ŞART (yoksa mesajlar "queue is full" ile atılır)
+# RViz: Fixed Frame base_link; Add > By topic: /rslidar_points (PointCloud2, Size 0.05), /zed_node/rgb/image_rect_color (Image)
+# Ayarları File > Save Config As ile sim.rviz'e kaydedip: rviz2 -d sim.rviz --ros-args -p use_sim_time:=true
 ```
+
+Tam düzen dört terminaldir: (1) `./run_sensors.sh`, (2) köprü, (3) isteğe bağlı yedek GNC + hakem, (4) RViz. Tüm sensörler açıkken simülasyon gerçek zamanın ~0,4 katında akar (RTX 5070); LiDAR sim saatinde 10 Hz'dir, duvar saatinde ~4 Hz görünür. Yalnız LiDAR ile gerçek zamana yaklaşır.
 
 Notlar:
 - Sensör zaman damgaları Isaac'in simülasyon saatinden, `/clock` köprüden gelir; ikisi de aynı fizik adımı toplamıdır. Tüm düğümler `use_sim_time:=true` ile çalışmalı.
@@ -265,11 +280,15 @@ python3 sysid/identify.py --train ~/Documents/bags/otonom_test2_export \
 | Nav2 zaman hatası / TF extrapolation | Düğümler `use_sim_time:=true` ile başlatılmalı. |
 | `/rslidar_points` yok | Köprü çalışıyor mu? (Su süzgeci köprüde; Isaac yalnızca `/rslidar_points_raw` yayınlar.) |
 | `/rslidar_points_raw` yok | Simülasyon `./run_sensors.sh` ile mi başladı? Terminalde `[USV] Airy 96 LiDAR` satırı görünmeli. `ROS_DOMAIN_ID` iki tarafta aynı olmalı. |
+| ZED topic'leri yok | Simülasyon `--sensors lidar` ile başlatılmış: `--sensors all` kullanın. |
 | Sensörlü açılışta `libros` / `rclpy` / sembol hatası | Terminal 1'de `/opt/ros/humble` source edilmiş: yeni bir terminal açıp yalnızca `./run_sensors.sh` çalıştırın. |
 | Sensörlerle simülasyon yavaş | `--sensors lidar` ya da `--zed-frame-skip 3`. |
+| RViz: `Message Filter dropping message ... queue is full` | RViz sim saatiyle açılmamış: `rviz2 --ros-args -p use_sim_time:=true`; köprü de çalışıyor olmalı (TF ve `/clock` köprüden gelir). |
+| `Could not contact ROS master` | ROS 1 rviz'i açılmış: `rviz2` yazın (gerekirse `sudo apt install ros-humble-rviz2`). |
 | Köprüde `rclpy` hatası | Köprüyü isaacsim-env içinde değil, `source /opt/ros/humble/setup.bash` yapılmış ayrı terminalde çalıştırın. |
 
 ## Henüz yapılmayanlar
 
 - Jetson'daki güncel LiDAR duba tespiti, usv_gnc ve Nav2 ile kapalı çevrim test
+- RT-DETR kamera tespiti, ZED nokta bulutu (`/zed_node/point_cloud/cloud_registered`)
 - ArduPilot SITL entegrasyonu
