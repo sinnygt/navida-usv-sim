@@ -1,0 +1,367 @@
+# usv_sim: usv_bringup/rviz/usv.rviz kopyası, sim topic'leriyle (LiDAR bulutu, kamera overlay, görev rotası)
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 78
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /TF1
+        - /Odometry1
+        - /GlobalPlan1
+      Splitter Ratio: 0.5
+    Tree Height: 500
+
+  - Class: rviz_common/Selection
+    Name: Selection
+
+  - Class: nav2_rviz_plugins/Navigation 2
+    Name: Navigation 2
+
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 5
+      Class: rviz_default_plugins/Grid
+      Color: 160; 160; 164
+      Enabled: true
+      Name: Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 30
+      Reference Frame: <Fixed Frame>
+      Value: true
+
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Frame Timeout: 15
+      Frames:
+        All Enabled: true
+      Marker Scale: 1
+      Name: TF
+      Show Arrows: false
+      Show Axes: true
+      Show Names: true
+      Tree:
+        {}
+      Update Interval: 0
+      Value: true
+
+    - Alpha: 1
+      Axes Length: 1
+      Axes Radius: 0.1
+      Class: rviz_default_plugins/Odometry
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 255; 255; 127
+          Color Style: Unique
+          Frame: Local
+          Offset: 1
+          Scale: 1
+          Value: true
+        Position:
+          Alpha: 0.5
+          Color: 204; 51; 204
+          Scale: 1
+          Value: true
+        Value: false
+      Enabled: true
+      Keep: 100
+      Name: Odometry
+      Position Tolerance: 0.1
+      Shape:
+        Alpha: 1
+        Axes Length: 1
+        Axes Radius: 0.1
+        Color: 255; 65; 0
+        Head Length: 0.4
+        Head Radius: 0.15
+        Shaft Length: 1.2
+        Shaft Radius: 0.06
+        Value: Arrow
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /odom
+      Value: true
+
+    # Costmaps. There was no costmap display in this file at all, which is why
+    # the buoy walls and the lane were invisible no matter what the layer
+    # painted — nothing was subscribed to them.
+    #
+    # Color Scheme is "map", NOT "costmap", and that is the load-bearing choice.
+    # The costmap palette paints every non-zero cost an opaque blue-to-red, so
+    # lane_layer's base_cost of 8 washes the entire map a dark navy and the
+    # walls disappear into it. The map palette runs white (free) to black
+    # (lethal): base 8 lands at near-white, the lane at light grey, and a buoy
+    # wall at solid black. That is the only combination in which "is there a
+    # wall" can be answered by looking.
+    - Alpha: 0.7
+      Class: rviz_default_plugins/Map
+      Color Scheme: map
+      Draw Behind: true
+      Enabled: true
+      Name: LocalCostmap
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /local_costmap/costmap
+      Update Topic:
+        Depth: 10
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /local_costmap/costmap_updates
+      Use Timestamp: false
+      Value: true
+
+    # Off by default: at 1.0 m resolution over 500x500 m a 6 m wall is a couple
+    # of cells in a very large picture, so the local costmap above (0.5 m, and
+    # only 60 m across) is where the walls are actually legible. Turn this on to
+    # check what the GLOBAL planner sees, which is what routes the course.
+    - Alpha: 0.7
+      Class: rviz_default_plugins/Map
+      Color Scheme: map
+      Draw Behind: true
+      Enabled: false
+      Name: GlobalCostmap
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /global_costmap/costmap
+      Update Topic:
+        Depth: 10
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /global_costmap/costmap_updates
+      Use Timestamp: false
+      Value: true
+
+    # The reference line lane_layer built from /mission_waypoints. If this is
+    # empty there is no active segment, and then there is no ribbon, no lane
+    # cost, and the walls fall back to plain discs instead of 6 m fences.
+    - Class: rviz_default_plugins/Path
+      Color: 255; 255; 0
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.15
+      Name: ActiveSegment
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /local_costmap/local_costmap/active_segment
+      Value: true
+
+    # The buoy world model, straight from the mapper.
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Buoys
+      Namespaces: {}
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /buoy_mapper_node/buoy_markers
+      Value: true
+
+    - Class: rviz_default_plugins/Path
+      Color: 0; 200; 255
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.05
+      Name: GlobalPlan
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /plan
+      Value: true
+
+    - Class: rviz_default_plugins/Path
+      Color: 255; 165; 0
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.04
+      Name: LocalPlan
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /local_plan
+      Value: true
+
+    - Alpha: 1
+      Arrow Scale: 1
+      Class: rviz_default_plugins/Pose
+      Color: 255; 25; 255
+      Enabled: true
+      Head Length: 0.5
+      Head Radius: 0.2
+      Name: NavGoal
+      Shaft Length: 1.5
+      Shaft Radius: 0.08
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /goal_pose
+      Value: true
+
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Waypoints
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /waypoints_markers
+      Value: true
+
+    # LiDAR detektörünün süzülmüş bulutu (sim: Isaac -> köprü su süzgeci -> usv_buoy_detection)
+    - Alpha: 1
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 255; 0
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Name: LiDARFiltered
+      Position Transformer: XYZ
+      Size (Pixels): 3
+      Size (m): 0.06
+      Style: Flat Squares
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /buoys/cloud_filtered
+      Use Fixed Frame: true
+      Value: true
+
+    # Görev rotası (waypoint_relay, latched)
+    - Class: rviz_default_plugins/Path
+      Color: 120; 255; 120
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.03
+      Name: MissionWaypoints
+      Pose Style: Axes
+      Axes Length: 0.8
+      Axes Radius: 0.08
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /mission_waypoints
+      Value: true
+
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: CameraDetections
+      Max Value: 1
+      Min Value: 0
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /overlay_node/tracks_overlay
+      Value: true
+
+  Enabled: true
+  Global Options:
+    Background Color: 30; 30; 35
+    Fixed Frame: odom
+    Frame Rate: 30
+
+  Name: root
+
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive: false
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+    - Class: nav2_rviz_plugins/GoalTool
+    - Class: rviz_default_plugins/SetInitialPose
+      Covariance x: 0.25
+      Covariance y: 0.25
+      Covariance yaw: 0.07
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /initialpose
+    - Class: rviz_default_plugins/PublishPoint
+      Single click: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /clicked_point
+
+  Value: true
+
+  Views:
+    # Üstten görünüş, tekneyi takip eder. Ortho, z farkını gizler: datum yüksekliği 0 olduğu için odom'da
+    # tekne ~37 m yukarıda, duba işaretleri su hattında (z=0); perspektif görünümde aralarında boşluk olur.
+    Current:
+      Angle: 0
+      Class: rviz_default_plugins/TopDownOrtho
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.06
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.01
+      Scale: 12
+      Target Frame: base_link
+      Value: TopDownOrtho (rviz_default_plugins)
+      X: 0
+      Y: 0
+    Saved: ~
