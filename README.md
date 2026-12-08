@@ -224,7 +224,7 @@ Sensörler Isaac Sim 6.2'nin RTX sensörleriyle üretilir ve Isaac'in kendi ROS 
 | Sensör | Topic | Frame | TF (base_link'e göre) | Model |
 | --- | --- | --- | --- | --- |
 | RoboSense Airy 96 | `/rslidar_points` (PointCloud2: x, y, z, intensity) | `rslidar` | (0.55, 0, 0.92), yan yatık: kubbe ileri bakar | 96 kanal, 360° × 0–90°, 0.4° × 0.947°, 10 Hz, 0.1–60 m (30 m @ %10), ±3 cm |
-| ZED 1 (sol objektif) | `/zed_node/rgb/image_rect_color`, `/zed_node/rgb/camera_info`, `/zed_node/depth/depth_registered` (32FC1, m) | `zed_left_camera_optical_frame` | (0.55, 0, 0.82) + sol objektif 6 cm | 1280×720, 90° × 59°, derinlik 0.3–20 m |
+| ZED 1 (sol objektif) | `/zed_node/left/image_rect_color` (rgb8), `/zed_node/left/camera_info`, `/zed_node/depth/depth_registered` (32FC1, m); RT-DETR girişi `/image_rect`, `/camera_info_rect` | `zed_left_camera_optical_frame` | (0.55, 0, 0.82) + sol objektif 6 cm | 640×360 (gerçekteki gibi HD720/2), fx 329.4 (88° × 57°), derinlik 0.3–20 m |
 
 **base_link:** Sim'de tekne gövdesinin orijini ağırlık merkezidir. Bag TF'inin sensörleri modeldeki direğe oturtması için `/odom` ve `/tf`'te yayınlanan `base_link`, ağırlık merkezinin 0.25 m gerisinde ve 0.32 m altındadır (`NavidaCatParams.base_link_offset`). Hakem bunu `center_offset` parametresiyle (varsayılan 0.25) geri ekler.
 
@@ -240,10 +240,10 @@ source /opt/ros/humble/setup.bash && cd ~/usv_sim && python3 usv_ros_bridge.py
 # Terminal 3 — kontrol
 source /opt/ros/humble/setup.bash
 ros2 topic hz /rslidar_points                    # ~10 Hz
-ros2 topic hz /zed_node/rgb/image_rect_color
+ros2 topic hz /zed_node/left/image_rect_color
 ros2 run tf2_ros tf2_echo base_link rslidar      # bag değeriyle aynı olmalı
 rviz2 --ros-args -p use_sim_time:=true           # sim saati ŞART (yoksa mesajlar "queue is full" ile atılır)
-# RViz: Fixed Frame base_link; Add > By topic: /rslidar_points (PointCloud2, Size 0.05), /zed_node/rgb/image_rect_color (Image)
+# RViz: Fixed Frame base_link; Add > By topic: /rslidar_points (PointCloud2, Size 0.05), /zed_node/left/image_rect_color (Image)
 # Ayarları File > Save Config As ile sim.rviz'e kaydedip: rviz2 -d sim.rviz --ros-args -p use_sim_time:=true
 ```
 

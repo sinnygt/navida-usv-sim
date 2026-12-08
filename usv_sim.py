@@ -70,6 +70,8 @@ parser.add_argument("--lidar-water-visible", action="store_true",
                     help="hata ayıklama: su yüzeyini LiDAR'a yansıtıcı yap (varsayılan: gerçek gibi neredeyse hiç dönüş yok)")
 parser.add_argument("--zed-frame-skip", type=int, default=1,
                     help="ZED yayınında atlanan kare sayısı (1 = her iki kareden biri)")
+parser.add_argument("--no-zed-rtdetr-input", action="store_true",
+                    help="/image_rect + /camera_info_rect (RT-DETR girişi) yayınlama")
 args, _ = parser.parse_known_args()
 
 # tekneye göre varsayılan deniz durumu (küçük tekne için sakin göl/liman)
@@ -466,7 +468,8 @@ def main():
         import usv_sensors
         bl = _xform_child(stage, f"{USV_PATH}/base_link", getattr(P, "base_link_offset", (0.0, 0.0, 0.0)))
         usv_sensors.setup(stage, bl, lidar=args.sensors in ("lidar", "all"), zed=args.sensors in ("zed", "all"),
-                          zed_frame_skip=args.zed_frame_skip, water_visible=args.lidar_water_visible)
+                          zed_frame_skip=args.zed_frame_skip, water_visible=args.lidar_water_visible,
+                          zed_rtdetr_input=not args.no_zed_rtdetr_input)
         simulation_app.update()
 
     if not args.headless:

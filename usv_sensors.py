@@ -8,13 +8,18 @@ Sim'deki base_link, gövde (ağırlık merkezi) orijinine göre P.base_link_offs
 
 Yayınlanan (Isaac'in kendi Humble köprüsüyle, timeline oynarken):
     /rslidar_points                     sensor_msgs/PointCloud2   frame rslidar   10 Hz (x,y,z,intensity)
-    /zed_node/rgb/image_rect_color      sensor_msgs/Image         frame zed_left_camera_optical_frame
-    /zed_node/rgb/camera_info           sensor_msgs/CameraInfo
+    /zed_node/left/image_rect_color     sensor_msgs/Image (rgb8)  frame zed_left_camera_optical_frame
+    /zed_node/left/camera_info          sensor_msgs/CameraInfo
     /zed_node/depth/depth_registered    sensor_msgs/Image (32FC1, metre)
+    /image_rect, /camera_info_rect      aynı görüntü, RT-DETR girişi (gerçekte isaac_ros_zed zed_mono_rect
+                                        fragment'ı üretir; simde o fragment çalışmaz)
+Topic adları ve 640x360 gerçek yığınla aynıdır (rtdetr_zed_tracker NOTES §3, fusion_params.yaml:
+zed.yaml pub_downscale_factor 2.0). Derinlik camera_info'su ayrıca yayınlanmaz: kayıtlı derinlik soldaki
+görüntüyle aynı iç parametrelere sahip; depth_fusion'a depth_info_topic:=/zed_node/left/camera_info verilir.
 
 Airy 96 modeli (üretici veri sayfası): 96 kanal, yatay 360° x dikey 0..90° (yarım küre),
 yatay çözünürlük 0.4° @10 Hz, dikey ~0.947°, menzil 0.1..60 m (30 m @%10 yansıtıcılık), ±3 cm.
-ZED 1: 1280x720, ~90° x 60° FOV, 12 cm taban çizgisi; derinlik 0.3..20 m. Sol objektif yayınlanır.
+ZED 1: 640x360 yayın (HD720 / 2), fx=329.4 px (~88° x 57° FOV), 12 cm taban çizgisi; derinlik 0.3..20 m. Sol objektif yayınlanır.
 """
 from __future__ import annotations
 
@@ -33,7 +38,11 @@ USD_CAM_Q_WXYZ = (0.5, 0.5, -0.5, -0.5)
 
 AIRY = dict(channels=96, elev_min=0.0, elev_max=90.0, hz=10, az_res=0.4, near=0.1, far=60.0,
             far_10pct=30.0, accuracy=0.03)
-ZED = dict(width=1280, height=720, hfov_deg=90.0, near=0.3, far=20.0)
+# Gerçek ZED sol rectified: fx = 658.8 px @1280x720 (buoy_map_params camera_fx_px) -> 88.34° yatay FOV.
+# Yayın gerçekte olduğu gibi yarı çözünürlükte (640x360, fx 329.4); FOV çözünürlükten bağımsız.
+ZED_FX_PX_HD720 = 658.8
+ZED = dict(width=640, height=360, hfov_deg=float(np.degrees(2 * np.arctan(640.0 / ZED_FX_PX_HD720))),
+           near=0.3, far=20.0)
 
 
 def _xform(stage, path, t, q_wxyz=None):
@@ -180,7 +189,8 @@ def _tune_camera_graph(graph_path, width, height, frame_skip):
                 og.Controller.attribute(name, node).set(val)
 
 
-def setup(stage, base_link_path, lidar=True, zed=True, zed_frame_skip=1, water_visible=False):
+def setup(stage, base_link_path, lidar=True, zed=True, zed_frame_skip=1, water_visible=False,
+          zed_rtdetr_input=True):
     """Sensörleri kurar ve ROS 2 graph'larını oluşturur. timeline.play() ÖNCESİ çağrılmalı."""
     _enable_ros_extensions()
     if lidar:
@@ -203,11 +213,20 @@ def setup(stage, base_link_path, lidar=True, zed=True, zed_frame_skip=1, water_v
         cpath = build_zed(stage, base_link_path)
         g = create_ros2_camera_graph(Ros2CameraGraphConfig(
             graph_path="/Graph/ROS_ZED", camera_prim=cpath, frame_id="zed_left_camera_optical_frame",
-            camera_info_topic="/zed_node/rgb/camera_info",
-            publish_rgb=True, rgb_topic="/zed_node/rgb/image_rect_color", rgb_type="rgb",
+            camera_info_topic="/zed_node/left/camera_info",
+            publish_rgb=True, rgb_topic="/zed_node/left/image_rect_color", rgb_type="rgb",
             publish_depth=True, depth_topic="/zed_node/depth/depth_registered"))
         _tune_camera_graph(g, ZED["width"], ZED["height"], zed_frame_skip)
+        if zed_rtdetr_input:
+            # RT-DETR fragment'ının girişi; ikinci render product (640x360, ucuz)
+            g2 = create_ros2_camera_graph(Ros2CameraGraphConfig(
+                graph_path="/Graph/ROS_ZED_RTDETR", camera_prim=cpath, frame_id="zed_left_camera_optical_frame",
+                camera_info_topic="/camera_info_rect",
+                publish_rgb=True, rgb_topic="/image_rect", rgb_type="rgb", publish_depth=False))
+            _tune_camera_graph(g2, ZED["width"], ZED["height"], zed_frame_skip)
         out["zed"] = cpath
-        print(f"[USV] ZED 1: {cpath} -> /zed_node/rgb/image_rect_color, /zed_node/depth/depth_registered "
-              f"({ZED['width']}x{ZED['height']}, frame_skip={zed_frame_skip})")
+        fx = ZED["width"] / 2 / np.tan(np.radians(ZED["hfov_deg"] / 2))
+        print(f"[USV] ZED 1: {cpath} -> /zed_node/left/image_rect_color, /zed_node/depth/depth_registered"
+              f"{', /image_rect' if zed_rtdetr_input else ''} ({ZED['width']}x{ZED['height']}, fx={fx:.1f}, "
+              f"frame_skip={zed_frame_skip})")
     return out
