@@ -26,7 +26,8 @@ read -r DLAT DLON DALT < <(python3 -c "import yaml,sys; d=yaml.safe_load(open(sy
 echo "datum ${DLAT}, ${DLON} (${MISSION_FILE})"
 
 echo "[sim] /clock bekleniyor (PC'de köprü çalışıyor olmalı)..."
-timeout 30 ros2 topic echo /clock --once >/dev/null || { echo "HATA: /clock gelmiyor. PC'de köprü açık mı, ROS_DOMAIN_ID aynı mı, aynı ağda mısınız?"; exit 1; }
+# Tip açıkça verilir: verilmezse echo, keşif bitmeden (çok katılımcılı ağda yavaş) "Could not determine the type" deyip hemen çıkar.
+timeout 30 ros2 topic echo /clock rosgraph_msgs/msg/Clock --once >/dev/null || { echo "HATA: /clock gelmiyor. PC'de köprü açık mı, ROS_DOMAIN_ID aynı mı, aynı ağda mısınız?"; exit 1; }
 
 pids=()
 trap 'kill ${pids[@]} 2>/dev/null; wait' EXIT INT TERM
