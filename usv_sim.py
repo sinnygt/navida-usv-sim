@@ -49,9 +49,12 @@ parser.add_argument("--log", type=str, default="", help="CSV kayıt dosyası")
 parser.add_argument("--physics-hz", type=int, default=120)
 parser.add_argument("--water-size", type=float, default=None, help="görsel su alanı kenarı [m]")
 parser.add_argument("--water-res", type=int, default=None, help="görsel su ızgara çözünürlüğü")
-parser.add_argument("--course", choices=["sartname", "none"], default="sartname",
+parser.add_argument("--course", choices=["sartname", "corridor", "none"], default="sartname",
                     help="sartname: şartnameye göre üretilmiş parkur; none: boş deniz")
 parser.add_argument("--course-seed", type=int, default=0, help="parkur yerleşimi tohumu")
+parser.add_argument("--corridor-gates", type=int, default=4, help="--course corridor: kapı (duba çifti) sayısı")
+parser.add_argument("--corridor-spacing", type=float, default=8.0, help="--course corridor: kapılar arası [m]")
+parser.add_argument("--corridor-width", type=float, default=6.0, help="--course corridor: kapı genişliği [m]")
 parser.add_argument("--buoy-motion", type=float, default=1.0, help="dubaların dalgayla salınım katsayısı (0 = sabit)")
 parser.add_argument("--ros", action="store_true",
                     help="ROS 2 köprüsü (usv_ros_bridge.py) ile UDP üzerinden konuş: durum gönder, motor komutu al")
@@ -100,7 +103,12 @@ from usv_physics import (USVDynamics, VESSELS, WaveField, quat_wxyz_to_euler,
 import scene_models as sm
 import course as course_mod
 
-COURSE = course_mod.generate(args.course_seed) if args.course == "sartname" else None
+if args.course == "sartname":
+    COURSE = course_mod.generate(args.course_seed)
+elif args.course == "corridor":
+    COURSE = course_mod.generate_corridor(args.corridor_gates, args.corridor_spacing, args.corridor_width)
+else:
+    COURSE = None
 
 USV_PATH = "/World/USV"
 P = VESSELS[args.vessel]()
@@ -188,7 +196,8 @@ def build_course(stage):
         UsdPhysics.RigidBodyAPI.Apply(p).CreateKinematicEnabledAttr(True)
         sm.set_pose(p, (b["x"], b["y"], 0.0), (1, 0, 0, 0))
         prims.append((p, b["x"], b["y"]))
-    sm.sausage_line(stage, "/World/Course/perimeter", COURSE["perimeter"])
+    if COURSE["perimeter"]:
+        sm.sausage_line(stage, "/World/Course/perimeter", COURSE["perimeter"])
     return prims
 
 
@@ -443,11 +452,13 @@ def main():
     stage = ctx.get_stage()
     water_mesh, wx0, wy0, buoy_prims = build_scene(stage)
     if COURSE:
-        tag = f"seed{args.course_seed}"
+        tag = "corridor" if args.course == "corridor" else f"seed{args.course_seed}"
         course_mod.save(COURSE, f"parkur_{tag}.json")
         course_mod.save_waypoints_csv(COURSE, f"gorev_noktalari_{tag}.csv")
+        course_mod.save_mission_yaml(COURSE, f"mission_parkur1_{tag}.yaml", parkur=1)   # Jetson run_mission
+        course_mod.save_mission_yaml(COURSE, f"mission_tum_{tag}.yaml", parkur=0)       # Parkur-1 + Parkur-2
         nb = {k: sum(1 for b in COURSE["buoys"] if b["type"] == k) for k in ("edge", "obstacle", "target")}
-        print(f"[USV] Parkur (tohum {args.course_seed}): {nb['edge']} kenar, {nb['obstacle']} engel, {nb['target']} hedef dubası. "
+        print(f"[USV] Parkur ({tag}): {nb['edge']} kenar, {nb['obstacle']} engel, {nb['target']} hedef dubası. "
               f"Kaydedildi: parkur_{tag}.json, gorev_noktalari_{tag}.csv")
     simulation_app.update()
 

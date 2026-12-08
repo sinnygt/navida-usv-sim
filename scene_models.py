@@ -248,16 +248,23 @@ def build_navida_boat(stage, root_path, P):
 # ----------------------------------------------------------------------------
 # Dubalar
 # ----------------------------------------------------------------------------
-# Armut duba profili (r, z), z=0 alt, gövde yüksekliği 0.50 m, Ø0.30 m
+# Armut duba profili (r, z), birim ölçek: z=0 alt, yükseklik 0.50, Ø0.30 (şartname çizimi)
 PEAR_PROFILE = [(0.0, 0.0), (0.03, 0.004), (0.07, 0.018), (0.11, 0.045), (0.138, 0.085), (0.150, 0.14),
                 (0.148, 0.20), (0.138, 0.26), (0.118, 0.32), (0.092, 0.38), (0.064, 0.43), (0.040, 0.47),
                 (0.020, 0.493), (0.0, 0.50)]
-PEAR_DRAFT = 0.20     # suyun altında kalan kısım [m] (şartname: değişken)
+# Sahada kullanılan GERÇEK duba (usv_buoy_detection/config/lidar_buoy_detection.yaml, lab ölçümü):
+# LiDAR'da su üstü yükseklik ~0.82-0.83 m, genişlik ~0.49-0.57 m; bayrak direğiyle küme 0.94-1.45 m.
+# Şartname çizimindeki Ø30x50 cm bundan küçük ve detektörün boyut kapısından (0.65-1.50 / 0.35-0.90)
+# geçmiyor; sim gerçek dubayı modeller.
+PEAR_DIAMETER = 0.52          # [m] en geniş yer
+PEAR_ABOVE_WATER = 0.82       # [m] su hattından gövde tepesine
+PEAR_DRAFT = 0.23             # [m] suyun altında kalan kısım
+PEAR_HEIGHT = PEAR_ABOVE_WATER + PEAR_DRAFT
 TARGET_DRAFT = 0.35
 
 
 def pear_buoy(stage, path, color, flag_color=None, mats=None):
-    """Armut tip bayraklı duba. Yerel çerçevede z=0 su hattı."""
+    """Armut tip bayraklı duba (sahadaki gerçek ölçülerde). Yerel çerçevede z=0 su hattı."""
     mats = mats if mats is not None else {}
     key = tuple(round(c, 3) for c in color)
     if key not in mats:
@@ -267,17 +274,19 @@ def pear_buoy(stage, path, color, flag_color=None, mats=None):
     if "pole" not in mats:
         mats["pole"] = make_material(stage, "/World/Looks/BuoyPole", (0.75, 0.75, 0.78), roughness=0.3, metallic=0.7)
     root = UsdGeom.Xform.Define(stage, path)
-    pts, faces = revolve(PEAR_PROFILE, 28, z0=-PEAR_DRAFT)
+    sr, sz = PEAR_DIAMETER / 0.30, PEAR_HEIGHT / 0.50
+    prof = [(r * sr, z * sz) for r, z in PEAR_PROFILE]
+    pts, faces = revolve(prof, 28, z0=-PEAR_DRAFT)
     body = make_mesh(stage, f"{path}/body", pts, faces, body_mat)
     UsdPhysics.CollisionAPI.Apply(body.GetPrim())
     UsdPhysics.MeshCollisionAPI.Apply(body.GetPrim()).CreateApproximationAttr("convexHull")
     # alt göz halkası
-    cylinder(stage, f"{path}/eye", (0, 0, -PEAR_DRAFT - 0.02), 0.015, 0.04, "Z", mats["pole"])
-    # bayrak direği + bayrak (gövde rengiyle aynı)
-    z_top = 0.50 - PEAR_DRAFT
-    cylinder(stage, f"{path}/pole", (0, 0, z_top + 0.25), 0.007, 0.50, "Z", mats["pole"])
-    fz0, fz1 = z_top + 0.33, z_top + 0.48
-    fpts = [(0, 0, fz0), (0.17, 0.0, fz0 + 0.03), (0.17, 0.0, fz1 - 0.01), (0, 0, fz1)]
+    cylinder(stage, f"{path}/eye", (0, 0, -PEAR_DRAFT - 0.02), 0.02, 0.04, "Z", mats["pole"])
+    # bayrak direği + bayrak: LiDAR'ın görebileceği kalınlıkta (küme yüksekliği ~1.2-1.3 m olur)
+    z_top = PEAR_ABOVE_WATER
+    cylinder(stage, f"{path}/pole", (0, 0, z_top + 0.22), 0.015, 0.44, "Z", mats["pole"])
+    fz0, fz1 = z_top + 0.20, z_top + 0.42
+    fpts = [(0, 0, fz0), (0.30, 0.0, fz0 + 0.03), (0.30, 0.0, fz1 - 0.02), (0, 0, fz1)]
     make_mesh(stage, f"{path}/flag", fpts, [(0, 1, 2, 3)], mats.get(("flag",) + key, body_mat), double_sided=True)
     return root
 

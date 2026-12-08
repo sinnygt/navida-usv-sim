@@ -32,6 +32,11 @@ STATIC_TF = [
     ("zed_left_camera_frame", "zed_left_camera_optical_frame", (0.0, 0.0, 0.0), (-0.5, 0.5, -0.5, 0.5)),
     ("map", "odom", (0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)),
 ]
+# Jetson yığını (usv_description/sensors.yaml + usv_localization) map->odom, base_link->rslidar ve
+# base_link->zed_camera_link'i kendisi yayınlar; sim modunda (use_sim_time) base_link->imu_link'i YAYINLAMAZ.
+# static_tf_mode:=extras ile köprü yalnızca eksik kalanları yayınlar.
+STATIC_TF_EXTRAS = {("base_link", "imu_link"), ("zed_camera_link", "zed_left_camera_frame"),
+                    ("zed_left_camera_frame", "zed_left_camera_optical_frame")}
 
 
 def enu_to_lla(x, y, z, datum=DEFAULT_DATUM):
@@ -80,14 +85,16 @@ def small_rot_quat(rx, ry, rz):
     return (math.cos(a / 2), rx * s, ry * s, rz * s)
 
 
-def joy_to_lr(axes):
-    """Joy eksenleri -> (sol, sağ). NaN ve eksik eksenler 0 sayılır."""
+def joy_to_lr(axes, sign_left=1.0, sign_right=-1.0):
+    """Joy eksenleri -> (sol, sağ) = (sign_left·axes[0], sign_right·axes[2]). NaN ve eksik eksenler 0 sayılır.
+    Varsayılan işaretler bag kayıtlarından (otonom_test2, Ağustos 2026 öncesi). Jetson'daki güncel
+    thrust_allocator ayarı (invert_left: true, invert_right: false) için sign_left=-1, sign_right=+1."""
     def ax(i):
         if axes is None or i >= len(axes):
             return 0.0
         v = float(axes[i])
         return 0.0 if math.isnan(v) else max(-1.0, min(1.0, v))
-    return ax(0), -ax(2)
+    return sign_left * ax(0), sign_right * ax(2)
 
 
 def stamp(t):

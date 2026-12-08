@@ -24,7 +24,7 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import String
 
 BOAT_HALF_WIDTH = 0.50     # NAVIDA: ~1 m en
-RADIUS = {"edge": 0.15, "obstacle": 0.15, "target": 0.32}
+RADIUS = {"edge": 0.26, "obstacle": 0.26, "target": 0.32}   # sahadaki gerçek duba Ø0.52
 
 
 def seg_intersect(p1, p2, q1, q2):

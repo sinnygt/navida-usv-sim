@@ -16,12 +16,17 @@ böylece Nav2, usv_gnc ve algılama zinciri değişmeden simülasyonda çalış�
 Yayınlanan:  /clock  /odom  /tf (odom->base_link)  /tf_static  /imu/data  /gnss  /gnss_pose
              /filter/positionlla  /filter/quaternion  /filter/euler  /filter/twist  /filter/velocity
              /sim/ground_truth/odom (gürültüsüz, değerlendirme için)
-Dinlenen:    /gnc/ap_joy_auto  /gnc/ap_joy_manual  (sensor_msgs/Joy; axes[0]=sol, -axes[2]=sağ)
+             /imu/angular_velocity  /imu/acceleration (Xsens sürücüsü gibi, Vector3Stamped)
+Dinlenen:    joy_topics (varsayılan /gnc/ap_joy_auto, /gnc/ap_joy_manual; Jetson yığınıyla /ap/joy)
 
 Parametreler (--ros-args -p ad:=değer):
     publish_clock (true)    /clock yayınla; sizin düğümleriniz use_sim_time:=true ile çalışmalı
     publish_odom (true)     /odom + odom->base_link TF. Kendi Xsens->odom düğümünüzü çalıştıracaksanız false.
     publish_static_tf (true) base_link->imu_link/rslidar/zed_camera_link ve map->odom (bag'deki değerler)
+    static_tf_mode (all)    all | extras (Jetson yığını varken yalnızca imu_link ve ZED optik çerçeveleri) | none
+    joy_topics              dinlenen Joy topic'leri; Jetson yığını: ['/ap/joy'] (mode_mux çıkışı = ArduPilot girişi)
+    joy_sign_left (1.0), joy_sign_right (-1.0)   sol = işaret·axes[0], sağ = işaret·axes[2]
+                            (bag'e göre); Jetson'daki güncel ayar için -1.0 / 1.0
     noise (true)            sensörlere Xsens/RTK benzeri gürültü ekle
     gnss_rate (4.0)         /gnss yayın hızı [Hz]
     max_rate (400.0)        yüksek hızlı topic'lerin üst sınırı [Hz] (odom, imu, tf, gnss_pose, filter/*)
@@ -66,6 +71,11 @@ class UsvRosBridge(Node):
         self.publish_clock = p("publish_clock", True).value
         self.publish_odom = p("publish_odom", True).value
         self.publish_static = p("publish_static_tf", True).value
+        self.static_mode = str(p("static_tf_mode", "all").value).lower()
+        if not self.publish_static:
+            self.static_mode = "none"
+        self.joy_topics = list(p("joy_topics", ["/gnc/ap_joy_auto", "/gnc/ap_joy_manual"]).value)
+        self.joy_sign = (float(p("joy_sign_left", 1.0).value), float(p("joy_sign_right", -1.0).value))
         self.noise = p("noise", True).value
         self.gnss_rate = float(p("gnss_rate", 4.0).value)
         self.max_rate = float(p("max_rate", 400.0).value)
@@ -93,11 +103,15 @@ class UsvRosBridge(Node):
         self.pub_euler = P(Vector3Stamped, "/filter/euler", qos)
         self.pub_ftwist = P(TwistStamped, "/filter/twist", qos)
         self.pub_fvel = P(Vector3Stamped, "/filter/velocity", qos)
+        self.pub_imu_w = P(Vector3Stamped, "/imu/angular_velocity", qos)
+        self.pub_imu_a = P(Vector3Stamped, "/imu/acceleration", qos)
         self.tf = TransformBroadcaster(self) if self.publish_odom else None
-        if self.publish_static:
+        if self.static_mode != "none":
+            tfs = [t for t in bc.STATIC_TF
+                   if self.static_mode == "all" or (t[0], t[1]) in bc.STATIC_TF_EXTRAS]
             self.static_tf = StaticTransformBroadcaster(self)
             self.static_tf.sendTransform([self._tf(parent, child, xyz, q_xyzw, Time())
-                                          for parent, child, xyz, q_xyzw in bc.STATIC_TF])
+                                          for parent, child, xyz, q_xyzw in tfs])
 
         # LiDAR su süzgeci (Isaac -> /rslidar_points_raw, burada -> /rslidar_points)
         self.last_state = None
@@ -116,7 +130,7 @@ class UsvRosBridge(Node):
                                           durability=DurabilityPolicy.VOLATILE))
             self.create_subscription(PointCloud2, "/rslidar_points_raw", self.on_cloud, sensor_qos)
 
-        for topic in ("/gnc/ap_joy_auto", "/gnc/ap_joy_manual"):
+        for topic in self.joy_topics:
             self.create_subscription(Joy, topic, self.on_joy, qos)
 
         self.last_hi = -1e9
@@ -128,7 +142,7 @@ class UsvRosBridge(Node):
         self.create_timer(5.0, self.report)
         self.get_logger().info(
             f"Köprü hazır: durum <- :{sport}, komut -> {host}:{cport} | clock={self.publish_clock} "
-            f"odom={self.publish_odom} static_tf={self.publish_static} gürültü={self.noise} "
+            f"odom={self.publish_odom} static_tf={self.static_mode} joy={self.joy_topics} işaret={self.joy_sign} gürültü={self.noise} "
             f"datum=({datum[0]:.7f}, {datum[1]:.7f}, {datum[2]:.1f})")
 
     # ------------------------------------------------------------------ yardımcılar
@@ -159,7 +173,7 @@ class UsvRosBridge(Node):
 
     # ------------------------------------------------------------------ giriş: joy -> sim
     def on_joy(self, msg):
-        left, right = bc.joy_to_lr(list(msg.axes))
+        left, right = bc.joy_to_lr(list(msg.axes), *self.joy_sign)
         self.link.send_cmd(left, right)
         self.n_joy += 1
 
@@ -249,6 +263,11 @@ class UsvRosBridge(Node):
         m.angular_velocity_covariance = [6e-6, 0.0, 0.0, 0.0, 6e-6, 0.0, 0.0, 0.0, 6e-6]
         m.linear_acceleration_covariance = [2e-4, 0.0, 0.0, 0.0, 2e-4, 0.0, 0.0, 0.0, 2e-4]
         self.pub_imu.publish(m)
+        for pub, vec in ((self.pub_imu_w, imu["gyro"]), (self.pub_imu_a, imu["acc"])):
+            v3 = Vector3Stamped()
+            v3.header = m.header
+            v3.vector.x, v3.vector.y, v3.vector.z = map(float, vec)
+            pub.publish(v3)
 
         lat, lon, alt = bc.enu_to_lla(*s["pos"], datum=sm.datum)
         gp = PoseStamped()
