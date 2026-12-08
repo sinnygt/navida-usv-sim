@@ -14,3 +14,7 @@ run*.csv
 _isaac_ref/
 _ref2/
 sim_env.json
+/mission_*.yaml
+parkur_corridor.json
+gorev_noktalari_corridor.csv
+_ref3/

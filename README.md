@@ -14,6 +14,8 @@
 | `bridge_core.py` | Koordinat dönüşümleri, Xsens/RTK sensör gürültü modeli, joy eşlemesi, LiDAR su süzgeci (ROS'tan bağımsız) |
 | `usv_sensors.py` | RoboSense Airy 96 RTX LiDAR ve ZED 1 kamera; Isaac'in Humble köprüsüyle `/rslidar_points_raw` ve `/zed_node/...` yayını |
 | `run_sensors.sh` | Sensörlü başlatıcı: Isaac'in Humble kütüphanelerini ayarlar, `usv_sim.py --ros --sensors all` çalıştırır |
+| `jetson/` | Jetson tarafı: gerçek yığını sime bağlayan başlatıcı, görev gönderici ve görev dosyaları (Jetson'da `~/usv_sim_link`). Ayrıntı: `jetson/README.md` |
+| `run_bridge_jetson.sh` | Köprüyü Jetson yığınıyla başlatır (`/odom` Jetson'da, motor komutu `/ap/joy`'dan) |
 | `usv_ros_bridge.py` | ROS 2 Humble köprü düğümü (sistem Python'u 3.10) |
 | `ros/sim_gnc.py` | GEÇİCİ yedek GNC: görev noktalarına LOS güdüm + usv_gnc benzeri kontrol + allocation → `/gnc/ap_joy_auto` |
 | `ros/course_judge.py` | Parkur hakemi: kapı geçişi, duba çarpması, parkur dışı, hedef teması |
@@ -252,6 +254,21 @@ Notlar:
 - LiDAR kendi teknesini de görür (gerçekteki gibi); detektörün gövde kutusu filtresi bunu ayıklamalı.
 - **Su dönüşleri ayıklanır.** Gerçek bag'de (`lidar_multiple`) taramada ~6200 nokta var: ~2260'ı 1 m içinde (kendi tekne), ~3900'ü sahne; su düzleminden belirgin dönüş yok (< ~200 nokta). Isaac'in RTX LiDAR'ı ise suyu katı yüzey gibi görüp taramada 25–30 bin nokta üretir (malzeme ataması bunu değiştirmedi). Bu yüzden Isaac bulutu `/rslidar_points_raw`'a yayınlar; köprü her noktayı dünya çerçevesine taşır, simülasyondaki dalga yüksekliğini (aynı `WaveField`, `sim_env.json`) o noktada hesaplar, yüzeyin 5 cm üstüne kadar olanları atar, %0.8'ini bırakır ve `/rslidar_points` olarak yayınlar. Çevrimdışı testte su noktalarının %99'u atıldı, duba noktalarının %97'si kaldı. Ayar: `--ros-args -p water_margin:=0.05 -p water_keep:=0.008`; kapatmak için `-p lidar_filter:=false`. Köprü 5 sn'de bir `LiDAR: … nokta (su ayıklandı: %…)` yazar.
 - Airy için hazır Isaac profili olmadığından tarama deseni veri sayfasından kurulmuştur (eşit aralıklı 96 kanal). Gerçek kanal açıları ve yoğunluk eğrisi kalibrasyon dosyasından alınırsa `usv_sensors.py` içindeki `AIRY` / `_airy_attributes()` güncellenebilir.
+
+## Jetson'daki gerçek yığınla (usv_gnc + Nav2 + duba detektörü)
+
+Kurulum (bir kez, PC'de): depoyu Jetson'a SSHFS üzerinden klonla ve `~/usv_sim_link` olarak bağla.
+```bash
+git clone ~/usv_sim ~/jetson/navida-usv-sim
+ssh jetson 'mv ~/usv_sim_link ~/usv_sim_link.bak 2>/dev/null; ln -s ~/navida-usv-sim/jetson ~/usv_sim_link'
+```
+Çalıştırma:
+```bash
+cd ~/usv_sim && ./run_sensors.sh --sensors lidar --course corridor --wind 0 --current 0   # PC T1
+cd ~/usv_sim && ./run_bridge_jetson.sh                                                    # PC T2
+MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh     # Jetson
+```
+Güncelleme: PC'de commit, sonra `git -C ~/jetson/navida-usv-sim pull`. Ayrıntılar `jetson/README.md`.
 
 ## Sistem tanımlamayı yeniden çalıştırma
 
