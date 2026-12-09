@@ -15,7 +15,8 @@
 #   MISSION_FILE   (varsayılan ~/usv_sim_link/mission_tum_corridor.yaml)
 #   CLOUD=true     /buoys/cloud_filtered (süzülmüş LiDAR bulutu; şekil için, ~1-3 MB/s)
 #   IMAGES=false   /zed_node/left/image_rect_color + overlay (~7 MB/s; sadece görsel şekil gerekiyorsa)
-set -euo pipefail
+# -e YOK bilerek: isteğe bağlı adımlar (msg kopyası, git sürümü) hata verse de kayıt başlamalı.
+set -u
 
 NAME="${1:-run}"
 MISSION_FILE="${MISSION_FILE:-$HOME/usv_sim_link/mission_tum_corridor.yaml}"
@@ -23,9 +24,10 @@ CLOUD="${CLOUD:-true}"
 IMAGES="${IMAGES:-false}"
 OUT="$HOME/usv_bags/$(date +%Y%m%d_%H%M%S)_${NAME}"
 
+echo "[kayıt] hazırlanıyor: $OUT"
 set +u
 source /opt/ros/humble/setup.bash
-source "$HOME/ros2_ws/install/setup.bash"
+source "$HOME/ros2_ws/install/setup.bash" || { echo "HATA: ~/ros2_ws/install/setup.bash yok"; exit 1; }
 set -u
 
 TOPICS=(
@@ -47,14 +49,17 @@ TOPICS=(
 
 mkdir -p "$OUT/msg_defs"
 
-# Özel mesaj tanımları (sembolik bağları izleyerek: rtdetr_zed_tracker_msgs /mnt/nova_ssd'de)
-while IFS= read -r f; do
-  pkgdir="$(dirname "$(dirname "$f")")"
-  pkg="$(sed -n 's:.*<name>\(.*\)</name>.*:\1:p' "$pkgdir/package.xml" 2>/dev/null | head -1)"
-  [ -z "$pkg" ] && pkg="$(basename "$pkgdir")"
-  mkdir -p "$OUT/msg_defs/$pkg/msg"
-  cp "$f" "$OUT/msg_defs/$pkg/msg/"
-done < <(find -L "$HOME/ros2_ws/src" -path '*/msg/*.msg' -not -path '*/build/*' 2>/dev/null)
+# Özel mesaj tanımları: package.xml'i olan ve msg/ altında .msg bulunan her paket (sembolik bağlar izlenir:
+# rtdetr_zed_tracker_msgs /mnt/nova_ssd'de)
+n_pkg=0
+while IFS= read -r px; do
+  d="$(dirname "$px")"
+  ls "$d"/msg/*.msg >/dev/null 2>&1 || continue
+  pkg="$(sed -n 's:.*<name>\(.*\)</name>.*:\1:p' "$px" 2>/dev/null | head -1)"
+  [ -n "$pkg" ] || pkg="$(basename "$d")"
+  mkdir -p "$OUT/msg_defs/$pkg/msg" && cp "$d"/msg/*.msg "$OUT/msg_defs/$pkg/msg/" && n_pkg=$((n_pkg + 1))
+done < <(find -L "$HOME/ros2_ws/src" -name package.xml -not -path '*/build/*' -not -path '*/install/*' \
+           -not -path '*/ardupilot/*' 2>/dev/null)
 
 cp "$MISSION_FILE" "$OUT/mission.yaml" 2>/dev/null || echo "UYARI: görev dosyası yok: $MISSION_FILE"
 
@@ -67,7 +72,7 @@ cp "$MISSION_FILE" "$OUT/mission.yaml" 2>/dev/null || echo "UYARI: görev dosyas
   echo "topics: [$(IFS=,; echo "${TOPICS[*]}")]"
 } > "$OUT/meta.yaml"
 
-echo "[kayıt] $OUT  ($(ls "$OUT/msg_defs" | wc -l) mesaj paketi tanımı kopyalandı)"
+echo "[kayıt] $OUT  ($n_pkg mesaj paketi tanımı kopyalandı: $(ls "$OUT/msg_defs" | tr '\n' ' '))"
 echo "[kayıt] start_usv_sim.sh'i şimdi başlat; görev bitince burada Ctrl-C."
 trap 'echo; echo "[kayıt] bitti: $OUT"; du -sh "$OUT"; echo "ended_wall: $(date -Iseconds)" >> "$OUT/meta.yaml"' EXIT
 ros2 bag record -o "$OUT/bag" "${TOPICS[@]}"
