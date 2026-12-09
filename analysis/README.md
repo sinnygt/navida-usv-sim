@@ -21,6 +21,7 @@ python3 ~/usv_sim/analysis/analyze_run.py ~/usv_bags/<koşu> --course ~/usv_sim/
 | `fig4_mapping` | Duba başına harita hatası (LiDAR+kamera / yalnız LiDAR, bildirilen 2σ); onaylı ve kamera etiketli duba sayısı − zaman |
 | `fig5_detection_range` | LiDAR ve kamera tespit mesafesi dağılımı |
 | `fig6_xte_distribution` | Çapraz yol hatası histogramı |
+| `fig7_costmap` | Kapı geçişlerinde local costmap anlık görüntüsü (ilk, en çok kayılan, son kapı): yörünge, tekne yönü, aktif rota bölümü, dubalar. Kayıtta `/local_costmap/costmap` gerekir |
 | `metrics.md` / `.json` | Özet tablo: süre, yol, XTE, hız takibi, lokalizasyon, kapılar, haritalama, menzil |
 | `gates.csv`, `buoys.csv` | Kapı başına geçiş zamanı ve kayma; duba başına en yakın geçiş, harita hatası, onay zamanı |
 | `timeseries.csv` | 20 Hz hizalı zaman serileri (kendi çizimin için) |

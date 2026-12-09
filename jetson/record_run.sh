@@ -38,10 +38,12 @@ TOPICS=(
   # güdüm / kontrol: Nav2 -> ILOS (cmd_vel: linear.x = hız ref, angular.z = yön hatası) -> kuvvet -> motor
   /cmd_vel /gnc/surge_force /gnc/yaw_moment /gnc/control_mode /ap/joy
   /plan /local_plan /local_costmap/local_costmap/active_segment
+  # costmap'ler: always_send_full_costmap=True, her mesaj tam harita (local 120x120 @2 Hz, global @0.2 Hz)
+  /local_costmap/costmap /global_costmap/costmap
   # görev
   /mission_waypoints /mission_status /mission_waypoints_cmd
   # algı ve harita
-  /buoys/tracked_poses /buoy_mapper_node/buoys /buoy_mapper_node/buoys_tentative
+  /buoys/tracked_poses /buoy_mapper_node/buoys /buoy_mapper_node/buoys_tentative /buoy_mapper_node/buoy_markers
   /detections_output /depth_fusion_node/tracked_objects
 )
 [ "$CLOUD" = "true" ] && TOPICS+=(/buoys/cloud_filtered)

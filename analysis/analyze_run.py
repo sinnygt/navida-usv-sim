@@ -606,6 +606,62 @@ def main():
         ax.legend(frameon=False)
         save(fig, out, "fig5_detection_range")
 
+    # F7 local costmap anlık görüntüleri: ilk kapı, en çok kayılan kapı, son kapı
+    cms = []
+    for _, cm_ in bag.iter("/local_costmap/costmap"):
+        inf = cm_.info
+        cms.append((stamp(cm_.header), inf.resolution, inf.origin.position.x, inf.origin.position.y,
+                    np.asarray(cm_.data, np.int16).reshape(inf.height, inf.width)))
+    segs = [(stamp(sm.header), [(q.pose.position.x, q.pose.position.y) for q in sm.poses])
+            for _, sm in bag.iter("/local_costmap/local_costmap/active_segment")]
+    hit = [g for g in gx if "t" in g]
+    if cms and hit:
+        pick = []
+        for g in (hit[0], max(hit, key=lambda g_: abs(g_["offset_port_m"])), hit[-1]):
+            if g not in pick:
+                pick.append(g)
+        pick.sort(key=lambda g_: g_["t"])
+        t_cm = np.array([c[0] for c in cms])
+        yaw_u = np.unwrap(ref_traj["yaw"])
+        fig, axs = plt.subplots(1, len(pick), figsize=(COL2, COL2 / 3 * 1.05), squeeze=False)
+        for ax, g in zip(axs[0], pick):
+            tg = t_start + g["t"]
+            k = int(np.argmin(np.abs(t_cm - tg)))
+            tc, res, ox, oy, grid = cms[k]
+            h_, w_ = grid.shape
+            ax.imshow(np.ma.masked_less(grid, 0), origin="lower", cmap="Greys", vmin=0, vmax=100,
+                      extent=[ox, ox + w_ * res, oy, oy + h_ * res], interpolation="nearest", zorder=0)
+            sel = (T >= tg - 25) & (T <= tg + 25)
+            ax.plot(X[sel], Y[sel], c=C_GT, lw=1.2, zorder=4)
+            bx_, by_ = np.interp(tc, ref_traj["t"], ref_traj["x"]), np.interp(tc, ref_traj["t"], ref_traj["y"])
+            yw = np.interp(tc, ref_traj["t"], yaw_u)
+            ax.annotate("", xy=(bx_ + 1.6 * math.cos(yw), by_ + 1.6 * math.sin(yw)), xytext=(bx_, by_),
+                        arrowprops=dict(arrowstyle="-|>", color=C_GT, lw=1.2), zorder=5)
+            ax.plot(bx_, by_, "o", c=C_GT, ms=3, zorder=5)
+            if segs:
+                ks = int(np.argmin([abs(s_[0] - tc) for s_ in segs]))
+                sp_ = np.array(segs[ks][1])
+                if len(sp_) >= 2:
+                    ax.plot(sp_[:, 0], sp_[:, 1], c="#e8c000", lw=1.0, ls="--", zorder=3)
+            for typ, (c, _) in BUOY_STYLE.items():
+                pts = np.array([(b["x"], b["y"]) for b in course["buoys"] if b.get("type") == typ] or
+                               np.empty((0, 2)))
+                if len(pts):
+                    ax.scatter(pts[:, 0], pts[:, 1], s=16, c=c, edgecolors="k", linewidths=0.4, zorder=6)
+            ax.set_xlim(bx_ - 12, bx_ + 12)
+            ax.set_ylim(by_ - 9, by_ + 9)
+            ax.set_aspect("equal")
+            ax.set_title(f"{L['gate']} {g['gate']}: t = {g['t']:.0f} s, {L['offset']} {g['offset_port_m']:+.1f} m")
+            ax.set_xlabel(L["x"])
+        axs[0][0].set_ylabel(L["y"])
+        axs[0][-1].legend(handles=[Line2D([], [], c=C_GT, lw=1.2, label=L["gt_traj"]),
+                                   Line2D([], [], c="#e8c000", ls="--", label=L["active_seg"]),
+                                   Patch(color="#222222", label=L["lethal"])],
+                          frameon=True, framealpha=0.85, loc="lower right", fontsize=6)
+        save(fig, out, "fig7_costmap")
+    elif not cms:
+        print("  not: /local_costmap/costmap kayıtta yok (record_run.sh'in eski sürümü); fig7 atlandı")
+
     # F6 XTE dağılımı
     fig, ax = plt.subplots(figsize=(COL1, 1.9))
     v = xte[win]
@@ -708,7 +764,8 @@ LABELS = {
                map_err="Map error [m]", cam_lidar="LiDAR + camera", lidar_only="LiDAR only",
                confirmed="Confirmed", cam_labelled="Camera-labelled", true_n="In sensor range",
                n_buoys="Buoys", camera="Camera", range="Detection range [m]", density="Density",
-               mean="mean", two_sigma="Reported 2σ"),
+               mean="mean", two_sigma="Reported 2σ", gate="Gate", offset="offset",
+               active_seg="Active segment", lethal="Lethal (lane wall)"),
     "tr": dict(edge="Kapı dubası", obstacle="Engel", target="Hedef", other="Diğer duba",
                mapped="Haritalanan (±2σ)", ref_path="Referans rota", est_traj="Tahmin (/odom)",
                gt_traj="Gerçek", x="Doğu $x$ [m]", y="Kuzey $y$ [m]", u_ref="$u_d$", u_gt="$u$ (gerçek)",
@@ -718,7 +775,8 @@ LABELS = {
                map_err="Harita hatası [m]", cam_lidar="LiDAR + kamera", lidar_only="Yalnız LiDAR",
                confirmed="Onaylı", cam_labelled="Kamera etiketli", true_n="Menzile giren",
                n_buoys="Duba sayısı", camera="Kamera", range="Tespit mesafesi [m]", density="Yoğunluk",
-               mean="ort.", two_sigma="Bildirilen 2σ"),
+               mean="ort.", two_sigma="Bildirilen 2σ", gate="Kapı", offset="kayma",
+               active_seg="Aktif rota bölümü", lethal="Geçilmez (lane duvarı)"),
 }
 
 if __name__ == "__main__":
