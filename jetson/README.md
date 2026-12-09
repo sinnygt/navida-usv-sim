@@ -7,6 +7,7 @@ Jetson'daki `ros2_ws`'e dokunmaz; sadece onu sensör sürücüleri ve ArduPilot 
 | --- | --- |
 | `start_usv_sim.sh` | Nav2 + usv_gnc + localization + duba detektörü/haritası (`use_sim_time`, `hitl:=true`), sonra görevi gönderir |
 | `start_perception_sim.sh` | Kamera zinciri: Isaac ROS container'ında RT-DETR (ZED sürücüsü olmadan) + depth_fusion/renk. Sim kamerası `/image_rect` ve `/zed_node/...` yayınlar |
+| `record_run.sh` | Koşuyu analiz için kaydeder (rosbag + mesaj tanımları + görev dosyası) → `~/usv_bags/`. PC'de `analysis/analyze_run.py` ile şekillere dönüşür |
 | `send_waypoints.py` | Görev dosyasını odom'a çevirip `/mission_waypoints_cmd`'ye yollar (yer istasyonu GUI'si gibi → `waypoint_relay` → `/mission_status` ACTIVE → duba haritası dolar) |
 | `mission_*.yaml` | Simin ürettiği görev dosyaları (`run_mission` biçimi). Sim her açılışta `~/usv_sim`'e de yazar |
 | `github_hazirla.sh` | Tek seferlik: `ros2_ws`'i GitHub'a yüklemeye hazırlamak için kullanıldı (submodule + vendor_patches) |
@@ -24,6 +25,8 @@ bash /mnt/nova_ssd/workspaces/isaac_ros-dev/src/rtdetr_zed_tracker/scripts/_cold
 ~/usv_sim_link/start_perception_sim.sh rtdetr
 # 5  Jetson  depth_fusion + renk + overlay
 ~/usv_sim_link/start_perception_sim.sh fusion
+# 5b Jetson  (isteğe bağlı) kayıt — görevden ÖNCE başlat, bitince Ctrl-C
+~/usv_sim_link/record_run.sh corridor_t1
 # 6  Jetson  gerçek yığın + görev
 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh
 # 7  PC    RViz (füzyon haritası, planlar, costmap, kamera kutuları)

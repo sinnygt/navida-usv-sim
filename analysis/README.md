@@ -1,0 +1,35 @@
+# analysis/ — koşu kaydından makale şekilleri
+
+`analyze_run.py`, `jetson/record_run.sh` ile alınan bir koşunun klasörünü okur. Sonuçta şekiller (PDF + 300 dpi PNG) ve
+metrik tabloları üretir. PC'de çalışır; ROS gerekmez, `rosbags` yeter. Özel mesaj tanımları kaydın içindedir.
+
+```bash
+pip install --user rosbags matplotlib numpy pyyaml          # bir kez
+rsync -a jetson:usv_bags/ ~/usv_bags/                        # kayıtları PC'ye al (SSHFS'ten okumaktan hızlı)
+python3 ~/usv_sim/analysis/analyze_run.py ~/usv_bags/<koşu> --course ~/usv_sim/parkur_corridor.json
+#   --lang tr     Türkçe etiketler (varsayılan en)
+#   --out DIR     çıktı klasörü (varsayılan <koşu>/analysis)
+```
+
+`--course`, koşuda kullanılan parkur olmalı: sim her açılışta `~/usv_sim/parkur_<etiket>.json` yazar.
+
+| Çıktı | İçerik |
+| --- | --- |
+| `fig1_trajectory` | Harita: gerçek dubalar (tipine göre), haritalanan dubalar (±2σ), görev rotası, gerçek ve tahmin yörüngesi |
+| `fig2_tracking` | Hız referansı `u_d` ile gerçek/tahmin `u`; ILOS yön hatası; çapraz yol hatası; sol/sağ motor komutu. Kapı geçişleri kesik turuncu |
+| `fig3_localization` | `/odom` − sim gerçeği: konum ve yön hatası |
+| `fig4_mapping` | Duba başına harita hatası (LiDAR+kamera / yalnız LiDAR, bildirilen 2σ); onaylı ve kamera etiketli duba sayısı − zaman |
+| `fig5_detection_range` | LiDAR ve kamera tespit mesafesi dağılımı |
+| `fig6_xte_distribution` | Çapraz yol hatası histogramı |
+| `metrics.md` / `.json` | Özet tablo: süre, yol, XTE, hız takibi, lokalizasyon, kapılar, haritalama, menzil |
+| `gates.csv`, `buoys.csv` | Kapı başına geçiş zamanı ve kayma; duba başına en yakın geçiş, harita hatası, onay zamanı |
+| `timeseries.csv` | 20 Hz hizalı zaman serileri (kendi çizimin için) |
+
+Tanımlar:
+- **XTE:** başlangıç konumu + görev noktalarından oluşan çoklu çizgiye işaretli uzaklık; + iskele (sol).
+  Aktif bölüm geri gitmez.
+- **Hız takip hatası:** `u` (sim gerçeği, gövde ileri hızı) − `u_d` (`/cmd_vel.linear.x`). Sadece SOG > 0.2 m/s iken.
+- **ILOS yön hatası:** `/cmd_vel.angular.z`. ILOS eklentisi buraya yön hatasını yazar, `heading_speed_node` bunu okur.
+- **Kapı kayması:** kapı çizgisini geçerken merkezden uzaklık; + iskele. Pay = yarı genişlik − |kayma| − duba yarıçapı.
+- **Harita eşleme:** onaylı dubalar gerçek dubalara açgözlü en yakın eşleme ile bağlanır (2 m eşik).
+  Eşleşmeyenler yanlış pozitif, eşleşmeyen gerçek dubalar kaçırılmış sayılır.

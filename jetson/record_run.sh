@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Bir parkur koşusunu analiz için kaydeder. Jetson HOST'unda çalışır (özel mesaj tipleri sadece burada tanımlı).
+# Gerçek sisteme hiçbir şey yazmaz; sadece dinler.
+#
+# Kullanım (start_usv_sim.sh'ten ÖNCE başlat, görev bitince Ctrl-C):
+#   ~/usv_sim_link/record_run.sh corridor_t1
+#
+# Çıktı: ~/usv_bags/<tarih>_<ad>/
+#   bag/          rosbag2 (sqlite3)
+#   msg_defs/     kayıttaki özel mesajların .msg tanımları -> PC'de ROS paketi olmadan okunur
+#   mission.yaml  koşunun görev dosyası
+#   meta.yaml     git sürümleri, parametre özeti
+#
+# Ortam değişkenleri:
+#   MISSION_FILE   (varsayılan ~/usv_sim_link/mission_tum_corridor.yaml)
+#   CLOUD=true     /buoys/cloud_filtered (süzülmüş LiDAR bulutu; şekil için, ~1-3 MB/s)
+#   IMAGES=false   /zed_node/left/image_rect_color + overlay (~7 MB/s; sadece görsel şekil gerekiyorsa)
+set -euo pipefail
+
+NAME="${1:-run}"
+MISSION_FILE="${MISSION_FILE:-$HOME/usv_sim_link/mission_tum_corridor.yaml}"
+CLOUD="${CLOUD:-true}"
+IMAGES="${IMAGES:-false}"
+OUT="$HOME/usv_bags/$(date +%Y%m%d_%H%M%S)_${NAME}"
+
+set +u
+source /opt/ros/humble/setup.bash
+source "$HOME/ros2_ws/install/setup.bash"
+set -u
+
+TOPICS=(
+  /clock /tf /tf_static
+  # konum: tahmin (gerçek localization) ve sim gerçeği (köprü, gürültüsüz)
+  /odom /sim/ground_truth/odom
+  /filter/positionlla /filter/quaternion /filter/velocity /imu/angular_velocity
+  # güdüm / kontrol: Nav2 -> ILOS (cmd_vel: linear.x = hız ref, angular.z = yön hatası) -> kuvvet -> motor
+  /cmd_vel /gnc/surge_force /gnc/yaw_moment /gnc/control_mode /ap/joy
+  /plan /local_plan /local_costmap/local_costmap/active_segment
+  # görev
+  /mission_waypoints /mission_status /mission_waypoints_cmd
+  # algı ve harita
+  /buoys/tracked_poses /buoy_mapper_node/buoys /buoy_mapper_node/buoys_tentative
+  /detections_output /depth_fusion_node/tracked_objects
+)
+[ "$CLOUD" = "true" ] && TOPICS+=(/buoys/cloud_filtered)
+[ "$IMAGES" = "true" ] && TOPICS+=(/zed_node/left/image_rect_color /overlay_node/tracks_overlay)
+
+mkdir -p "$OUT/msg_defs"
+
+# Özel mesaj tanımları (sembolik bağları izleyerek: rtdetr_zed_tracker_msgs /mnt/nova_ssd'de)
+while IFS= read -r f; do
+  pkgdir="$(dirname "$(dirname "$f")")"
+  pkg="$(sed -n 's:.*<name>\(.*\)</name>.*:\1:p' "$pkgdir/package.xml" 2>/dev/null | head -1)"
+  [ -z "$pkg" ] && pkg="$(basename "$pkgdir")"
+  mkdir -p "$OUT/msg_defs/$pkg/msg"
+  cp "$f" "$OUT/msg_defs/$pkg/msg/"
+done < <(find -L "$HOME/ros2_ws/src" -path '*/msg/*.msg' -not -path '*/build/*' 2>/dev/null)
+
+cp "$MISSION_FILE" "$OUT/mission.yaml" 2>/dev/null || echo "UYARI: görev dosyası yok: $MISSION_FILE"
+
+{
+  echo "name: $NAME"
+  echo "started_wall: $(date -Iseconds)"
+  echo "mission_file: $MISSION_FILE"
+  echo "ros2_ws_git: $(git -C "$HOME/ros2_ws" rev-parse --short HEAD 2>/dev/null || echo yok) $(git -C "$HOME/ros2_ws" rev-parse --abbrev-ref HEAD 2>/dev/null) dirty=$( [ -n "$(git -C "$HOME/ros2_ws" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
+  echo "usv_sim_git: $(git -C "$HOME/navida-usv-sim" rev-parse --short HEAD 2>/dev/null || echo yok)"
+  echo "topics: [$(IFS=,; echo "${TOPICS[*]}")]"
+} > "$OUT/meta.yaml"
+
+echo "[kayıt] $OUT  ($(ls "$OUT/msg_defs" | wc -l) mesaj paketi tanımı kopyalandı)"
+echo "[kayıt] start_usv_sim.sh'i şimdi başlat; görev bitince burada Ctrl-C."
+trap 'echo; echo "[kayıt] bitti: $OUT"; du -sh "$OUT"; echo "ended_wall: $(date -Iseconds)" >> "$OUT/meta.yaml"' EXIT
+ros2 bag record -o "$OUT/bag" "${TOPICS[@]}"
