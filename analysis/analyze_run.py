@@ -284,6 +284,11 @@ def main():
     ap.add_argument("--course", type=Path, default=Path.home() / "usv_sim/parkur_corridor.json")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--lang", choices=["tr", "en"], default="en", help="şekil etiket dili (makale için en)")
+    ap.add_argument("--invert-left", type=int, default=1,
+                    help="gnc_params thrust_allocator invert_left (1): /ap/joy sol ekseni fiziksel itkinin tersi")
+    ap.add_argument("--invert-right", type=int, default=0, help="gnc_params invert_right (0)")
+    ap.add_argument("--range-m", type=float, default=10.0,
+                    help="haritalama paydası: yörüngeye bu mesafeden yakın geçilen dubalar (algı menzili)")
     a = ap.parse_args()
     run = a.run.expanduser().resolve()
     out = (a.out or run / "analysis").expanduser()
@@ -319,14 +324,15 @@ def main():
     for k, v in bag.consts.items():
         if k.endswith("/MissionStatus"):
             st_names = v
-    for _, m in bag.iter("/mission_status"):
-        status.append((stamp(m.header) if hasattr(m, "header") else None, int(m.nav2_state),
-                       int(getattr(m, "current_waypoint", -1))))
+    # MissionStatus'ta başlık yok: zaman, bag alım zamanından /clock ile
+    for tb, m in bag.iter("/mission_status"):
+        tt = stamp(m.header) if hasattr(m, "header") else float(bag.sim_time([tb])[0])
+        status.append((tt, int(m.nav2_state), int(getattr(m, "current_waypoint", -1))))
     for tt, s, _ in status:
         nm = st_names.get(s, str(s))
-        if t_start is None and "ACTIVE" in nm and tt:
+        if t_start is None and "ACTIVE" in nm:
             t_start = tt
-        if t_start is not None and any(w in nm for w in ("SUCCEEDED", "ABORTED", "CANCELED")) and tt:
+        if t_start is not None and t_end is None and any(w in nm for w in ("SUCCEEDED", "ABORTED", "CANCELED")):
             t_end = tt
     final_state = st_names.get(status[-1][1], str(status[-1][1])) if status else "bilinmiyor"
 
@@ -377,6 +383,9 @@ def main():
             right = ax_[2] if len(ax_) > 2 and np.isfinite(ax_[2]) else (ax_[1] if len(ax_) > 1 else np.nan)
             return left, right
         joy = np.array([lr(r[2]) for r in jrows], float)
+        # /ap/joy ham RC ekseni; thrust_allocator ters bağlı motoru işaretle düzeltir. Fiziksel itki = ham × (−1)^invert
+        joy[:, 0] *= -1.0 if a.invert_left else 1.0
+        joy[:, 1] *= -1.0 if a.invert_right else 1.0
     else:
         t_joy = joy = None
     t_f, surge = read_scalar_series(bag, "/gnc/surge_force", lambda m: m.data)
@@ -417,6 +426,7 @@ def main():
         mapped[i]["dy"] = mapped[i]["y"] - buoy_xy[j, 1]
     # menzil içine girip haritalanamayanları ayır
     seen_truth = {j for _, j, _ in pairs}
+    in_range = set(np.where(min_center <= a.range_m)[0].tolist())
 
     # tespit menzilleri
     lidar_r = []
@@ -446,8 +456,10 @@ def main():
         gates_total=len(gx), gates_passed=int(sum(g["passed"] for g in gx)),
         gate_offset_port_m=stats([g["offset_port_m"] for g in gx if "offset_port_m" in g]),
         min_center_dist_to_any_buoy_m=float(min_center.min()),
-        mapping=dict(true=len(buoy_xy), confirmed=len(mapped), matched=len(pairs),
-                     false_positive=len(mapped) - len(pairs), missed=len(buoy_xy) - len(seen_truth),
+        mapping=dict(true=len(buoy_xy), in_range=len(in_range), range_m=a.range_m, confirmed=len(mapped),
+                     matched=len(pairs), matched_in_range=len(seen_truth & in_range),
+                     false_positive=len(mapped) - len(pairs), missed_in_range=len(in_range - seen_truth),
+                     missed_in_range_idx=sorted(in_range - seen_truth),
                      camera_labelled=int(sum(m_["cam"] for m_ in mapped)),
                      pos_err_m=stats([m_["err_m"] for m_ in mapped if "err_m" in m_])),
         detection_range_m=dict(lidar=stats(lidar_r), camera=stats(cam_r)),
@@ -568,9 +580,9 @@ def main():
         axs[0].set_ylim(0, max(max(m_["err_m"] for m_ in order), max(2 * m_["sd"] for m_ in order)) * 1.5)
     if buoys_hist:
         h = np.array(buoys_hist)
-        axs[1].step(h[:, 0] - t_start, h[:, 1], where="post", c=C_GT, label=L["confirmed"])
-        axs[1].step(h[:, 0] - t_start, h[:, 2], where="post", c=C_EST, label=L["cam_labelled"])
-        axs[1].axhline(len(buoy_xy), c="k", lw=0.6, ls="--", label=L["true_n"])
+        axs[1].step(h[:, 0] - t_start, h[:, 1], where="post", c=C_GT, lw=2.4, alpha=0.6, label=L["confirmed"])
+        axs[1].step(h[:, 0] - t_start, h[:, 2], where="post", c=C_EST, lw=1.0, label=L["cam_labelled"])
+        axs[1].axhline(len(in_range), c="k", lw=0.6, ls="--", label=L["true_n"])
         for tg in gate_t:
             axs[1].axvline(tg, c="#ff8c00", lw=0.5, ls=":")
         axs[1].set_xlim(0, tr[-1])
@@ -634,8 +646,10 @@ def write_tables(out, m, gx, mapped, course, buoy_xy, min_center):
         ("Geçilen kapı", f"{m['gates_passed']}/{m['gates_total']}"),
         ("Kapı merkez kayması ort. (+iskele) [m]", fmt(m["gate_offset_port_m"], "mean")),
         ("En yakın duba (merkezden) [m]", f"{m['min_center_dist_to_any_buoy_m']:.2f}"),
-        ("Haritalanan / gerçek duba", f"{m['mapping']['matched']}/{m['mapping']['true']}"
-                                      f" (yanlış pozitif {m['mapping']['false_positive']})"),
+        ("Haritalanan / menzile giren duba",
+         f"{m['mapping']['matched_in_range']}/{m['mapping']['in_range']} (≤{m['mapping']['range_m']:.0f} m; toplam "
+         f"{m['mapping']['true']}, yanlış pozitif {m['mapping']['false_positive']}, kaçan "
+         f"{m['mapping']['missed_in_range_idx']})"),
         ("Kamera etiketli", f"{m['mapping']['camera_labelled']}/{m['mapping']['confirmed']}"),
         ("Harita konum hatası RMS / maks [m]",
          f"{fmt(m['mapping']['pos_err_m'])} / {fmt(m['mapping']['pos_err_m'], 'max_abs')}"),
@@ -678,7 +692,8 @@ def print_summary(m, out):
           f"{m['gates_passed']}/{m['gates_total']}, XTE RMS {fmt(m['xte_m'])} m, hız RMS "
           f"{fmt(m['speed_tracking_err_mps'])} m/s")
     mp = m["mapping"]
-    print(f"  harita {mp['matched']}/{mp['true']} (yanlış poz. {mp['false_positive']}, kamera {mp['camera_labelled']}),"
+    print(f"  harita {mp['matched_in_range']}/{mp['in_range']} menzildeki duba (toplam {mp['true']}; yanlış poz. "
+          f"{mp['false_positive']}, kamera {mp['camera_labelled']}),"
           f" hata RMS {fmt(mp['pos_err_m'])} m")
     print(f"[analiz] çıktı: {out}")
 
@@ -688,10 +703,10 @@ LABELS = {
                mapped="Mapped (±2σ)", ref_path="Reference path", est_traj="Estimated (/odom)",
                gt_traj="Ground truth", x="East $x$ [m]", y="North $y$ [m]", u_ref="$u_d$",
                u_gt="$u$ (true)", u_est="$u$ (est.)", speed="Surge [m/s]", hdg_err="ILOS hdg. err. [°]",
-               xte="Cross-track err. [m]", left="Left", right="Right", thrust_cmd="Thrust cmd [–]",
+               xte="Cross-track err. [m]", left="Left", right="Right", thrust_cmd="Thrust [–]",
                t="Time [s]", pos_err="Pos. error [m]", hdg_est_err="Heading error [°]", buoy_idx="Buoy index",
                map_err="Map error [m]", cam_lidar="LiDAR + camera", lidar_only="LiDAR only",
-               confirmed="Confirmed", cam_labelled="Camera-labelled", true_n="Ground truth",
+               confirmed="Confirmed", cam_labelled="Camera-labelled", true_n="In sensor range",
                n_buoys="Buoys", camera="Camera", range="Detection range [m]", density="Density",
                mean="mean", two_sigma="Reported 2σ"),
     "tr": dict(edge="Kapı dubası", obstacle="Engel", target="Hedef", other="Diğer duba",
@@ -701,7 +716,7 @@ LABELS = {
                xte="Çapraz yol hatası [m]", left="Sol", right="Sağ", thrust_cmd="Motor komutu [–]",
                t="Zaman [s]", pos_err="Konum hatası [m]", hdg_est_err="Yön hatası [°]", buoy_idx="Duba no",
                map_err="Harita hatası [m]", cam_lidar="LiDAR + kamera", lidar_only="Yalnız LiDAR",
-               confirmed="Onaylı", cam_labelled="Kamera etiketli", true_n="Gerçek",
+               confirmed="Onaylı", cam_labelled="Kamera etiketli", true_n="Menzile giren",
                n_buoys="Duba sayısı", camera="Kamera", range="Tespit mesafesi [m]", density="Yoğunluk",
                mean="ort.", two_sigma="Bildirilen 2σ"),
 }
