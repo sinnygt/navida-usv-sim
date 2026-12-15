@@ -78,8 +78,19 @@ OVL="${HERE}/overlay/alloc_overlay_node.py"
 if [[ -n "${ALLOC_MODE}" ]]; then
     echo "[alloc] gerçek thrust_allocator_node bekleniyor (bu oturumda durdurulacak, mod=${ALLOC_MODE})..."
     for _ in $(seq 1 60); do pgrep -f "lib/usv_gnc/thrust_allocator_node" >/dev/null && break; sleep 0.5; done
-    pkill -INT -f "lib/usv_gnc/thrust_allocator_node" && sleep 1
-    pgrep -f "lib/usv_gnc/thrust_allocator_node" >/dev/null && { echo "HATA: gerçek allocator durmadı"; exit 1; }
+    # INT -> TERM -> KILL; her adımda en fazla 5 s bekle (Jetson'da rclpy kapanışı 1 s'den uzun sürebiliyor)
+    stopped=false
+    for sig in INT TERM KILL; do
+        pkill -"${sig}" -f "lib/usv_gnc/thrust_allocator_node" || true
+        for _ in $(seq 1 25); do
+            pgrep -f "lib/usv_gnc/thrust_allocator_node" >/dev/null || { stopped=true; break; }
+            sleep 0.2
+        done
+        [[ "${stopped}" == "true" ]] && { echo "[alloc] gerçek allocator durduruldu (SIG${sig})"; break; }
+    done
+    if [[ "${stopped}" != "true" ]]; then
+        echo "HATA: gerçek allocator durmadı:"; pgrep -af "lib/usv_gnc/thrust_allocator_node"; exit 1
+    fi
     # shellcheck disable=SC2046,SC2086
     python3 "${OVL}" --ros-args -r __node:=thrust_allocator_node -r /ap/joy:=/gnc/ap_joy_auto \
         $(alloc_params) -p use_sim_time:=true -p allocation_mode:="${ALLOC_MODE}" -p publish_cmd:=true ${ALLOC_ARGS} &
