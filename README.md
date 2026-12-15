@@ -20,6 +20,10 @@
 | `ros/sim_gnc.py` | GEÇİCİ yedek GNC: görev noktalarına LOS güdüm + usv_gnc benzeri kontrol + allocation → `/gnc/ap_joy_auto` |
 | `ros/course_judge.py` | Parkur hakemi: kapı geçişi, duba çarpması, parkur dışı, hedef teması |
 | `sysid/identify.py` | Bag export'larından tekne hareket modelini tanımlar (`NavidaCatParams` katsayıları buradan) |
+| `jetson/overlay/` | Yalnız sim: allocation modları (`alloc_modes.py`, `alloc_overlay_node.py`) ve nav2 parametre profilleri (`nav2_profile.py`, `nav2_profiles/`). `ros2_ws`'e dokunmaz |
+| `tests/` | İzole actuation testleri (`isolated_tests.py`, `analyze_isolated.py`) ve allocation birim testi |
+| `analysis/offline_alloc.py` | Bitmiş koşuların kuvvet/moment taleplerini tüm allocation modlarından geçirir (açık çevrim) |
+| `results/` | Tarihli sonuç klasörleri (figürler PNG + PDF, metrikler) |
 | `parkur_seed<N>.json` | Çalıştırınca üretilir: tüm dubalar ve görev noktaları (yerel ENU + enlem/boylam) |
 | `gorev_noktalari_seed<N>.csv` | Çalıştırınca üretilir: GN1–GN5, dd.ddddddd formatında |
 | `sim_env.json` | Çalıştırınca üretilir: dalga parametreleri (köprünün LiDAR su süzgeci okur) |
@@ -165,6 +169,7 @@ python3 usv_ros_bridge.py
 | Çıkan | `/gnss_pose` | geometry_msgs/PoseStamped | position = (enlem, boylam, yükseklik) |
 | Çıkan | `/filter/positionlla`, `/filter/quaternion`, `/filter/euler` (derece), `/filter/twist` (ENU), `/filter/velocity` | Xsens filtre çıktıları | |
 | Çıkan | `/sim/ground_truth/odom` | nav_msgs/Odometry | Gürültüsüz gerçek konum (değerlendirme için) |
+| Çıkan | `/sim/debug/actuation` | std_msgs/Float64MultiArray | Fizik adımında (120 Hz) GERÇEKTEN uygulanan değerler, gövde ekseni: t dt cmd_L cmd_R motor_L motor_R T_L T_R X_thr N_thr X_damp N_damp Fx_b Fy_b Mz_b u v r (etiketler `layout.dim[0].label`'da) |
 
 Yüksek hızlı topic'ler fizik adımında yayınlanır (varsayılan 120 Hz). Gerçek teknedeki ~400 Hz için `python usv_sim.py --ros --physics-hz 400`.
 
@@ -270,6 +275,61 @@ MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_s
 ```
 Güncelleme: PC'de commit, sonra `git -C ~/jetson/navida-usv-sim pull`. Ayrıntılar `jetson/README.md`.
 
+## Thrust allocation: ileri/geri itki asimetrisi (yalnız sim, 2026-12-15)
+
+**Sorun.** `usv_gnc/thrust_allocator_node` τx ve τn'yi sanal birimde (F_max = 100) motorlara böler ve ortak
+ölçekler; iticilerin ileri 8.1 N / geri 3.2 N asimetrisini bilmez. Pivotta hız PID'i fren ister (τx ≈ -25),
+yaw doymuştur (τn = 150); sonuç c_L = -1, c_R ≈ +0.88 olur ve fiziksel net kuvvet +3.9 N İLERİdir.
+t1/t3 kayıtlarında pivot örneklerinin %96-97'sinde fren isteği ileri itkiye dönüşüyor (`results/alloc_20261215/offline`).
+Asimetri sahadan tanımlandığı (k_rev = 0.4) ve gerçek allocator aynı olduğu için etki gerçek teknede de beklenir.
+
+**Modlar** (`jetson/overlay/alloc_modes.py`; sanal → fiziksel k = 8.1/100, PID kazançları değişmez):
+
+| Mod | Davranış |
+| --- | --- |
+| A `baseline` | Mevcut algoritma, birebir (birim testte fark 0) |
+| B `asym_scale` | Fiziksel birimde, [-3.2, 8.1] N sınırlarına göre ortak ölçekleme; X:N oranı korunur |
+| C `surge_priority` | Önce X_d, kalan aralık yaw'a |
+| D `weighted` | min w_x (X-X_d)² + (w_n/y²)(N-N_d)², kapalı form (w_surge = 30) |
+| E `brake_priority` | Fren isteğinde C, diğer durumlarda B. **Önerilen** |
+
+Erişilebilir bölge: pür dönüşte (X = 0) en fazla 2.56 N m; tam diferansiyel 4.52 N m ama +4.9 N ileri kuvvetle.
+Pivotta istenen yaw (τn = 150 → 12.2 N m) her modda karşılanamaz; düzeltme dönüşü yavaşlatır, sıkılaştırır.
+
+**İzole testler, Isaac Sim** (`tests/`, boş deniz, Hs 0.10 m; yön/hız kontrolü heading_speed_node emülasyonu;
+`results/alloc_20261215/isolated_isaac`, ham CSV PC'de `~/usv_bags/isolated/ros_20261215_154708.csv`):
+
+| Test | A baseline | E brake_priority | Not |
+| --- | --- | --- | --- |
+| 1-4 tek itici, uygulanan itki | +8.075 / -3.23 N | aynı | Model ile birebir; moment işaretleri doğru |
+| 6 duruştan "yerinde dön" | 17.5°/s, **0.58 m/s ileri** | 11.0°/s, 0.06 m/s | Hipotez Isaac'te doğrudan doğrulandı |
+| 7 0.5 m/s'den fren | 7.1 s, 2.2 m | 5.9 s, 1.6 m (D: 4.0 s, 1.1 m) | Dalga hızı ±0.1 m/s oynatıyor; durma ölçütü (u < 0.05) gürültülü |
+| 8 90° iskele dönüş | yarıçap 2.27 m, pivotta 0.55 m/s, net X +3.6 N | 1.17 m, 0.19 m/s, -1.2 N | 90°'ye varış 6.2 s → 9.4 s |
+| 9 180° dönüş | yanal kayma 3.9 m | 0.74 m | varış 12.2 s → 17.8 s |
+| 10 90° sancak dönüş | 2.40 m | 1.30 m | 8 ile simetrik: asimetri yön yanlılığı üretmiyor |
+| 11 tam ileri + tam yaw | 14.7°/s, 0.79 m/s | 16.6°/s, 0.65 m/s | C ve D burada yaw'ı neredeyse sıfırlıyor; E'nin varlık nedeni |
+| 12 düz çizgi | XTE RMSE 0.004 m | 0.004 m | Doyma yokken tüm modlar aynı |
+
+Model ön izlemesi (`tests/isolated_tests.py --backend model`, `results/alloc_20261215/isolated_model_preview`)
+Isaac'le aynı eğilimi verdi. `/gnc/alloc_debug`'daki model kuvveti ile `/sim/debug/actuation`'daki uygulanan kuvvet
+arasındaki korelasyon 0.986 (medyan fark 0.05 N).
+
+**Çalıştırma**
+```bash
+# izole testler (PC; Jetson gerekmez): bkz. tests/README.md
+./run_sensors.sh --sensors none --course none --hs 0.10 --tp 2.2 --wind 0 --current 0   # T1
+./run_bridge_jetson.sh                                                                  # T2
+python3 tests/isolated_tests.py --backend ros --out ~/usv_bags/isolated                 # T3
+python3 tests/analyze_isolated.py $(ls -t ~/usv_bags/isolated/ros_*.csv | head -1)
+# bitmiş koşular üzerinde açık çevrim karşılaştırma
+python3 analysis/offline_alloc.py <koşu1> <koşu2> --names "Run 1,Run 2" --out <klasör>
+# parkurda mod seçimi (Jetson): bkz. jetson/README.md
+ALLOC_MODE=brake_priority MISSION_FILE=... ~/usv_sim_link/start_usv_sim.sh
+```
+
+**Sınırlar.** Açık çevrim analiz baseline'ın kapalı çevrim taleplerini kullanır. İzole testlerde kontrol, gerçek
+düğümün emülasyonudur. Tam parkur karşılaştırması (T3-T6, 2x2) henüz yapılmadı. Overlay sahaya taşınmadı; bu ayrı karar.
+
 ## Sistem tanımlamayı yeniden çalıştırma
 
 Yeni bag kayıtlarıyla katsayıları güncellemek için (numpy, pandas, scipy gerekir):
@@ -309,3 +369,5 @@ python3 sysid/identify.py --train ~/Documents/bags/otonom_test2_export \
 - Jetson'daki güncel LiDAR duba tespiti, usv_gnc ve Nav2 ile kapalı çevrim test
 - RT-DETR kamera tespiti, ZED nokta bulutu (`/zed_node/point_cloud/cloud_registered`)
 - ArduPilot SITL entegrasyonu
+- Allocation ve costmap için tam parkur 2x2 karşılaştırması (T3-T6, senaryo başına en az 3 koşu)
+- ILOS lookahead taraması (`NAV2_PROFILE=lookahead_2` / `lookahead_3`)

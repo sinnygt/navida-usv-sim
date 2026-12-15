@@ -10,6 +10,7 @@ Jetson'daki `ros2_ws`'e dokunmaz; sadece onu sensör sürücüleri ve ArduPilot 
 | `record_run.sh` | Koşuyu analiz için kaydeder (rosbag + mesaj tanımları + görev dosyası) → `~/usv_bags/`. PC'de `analysis/analyze_run.py` ile şekillere dönüşür |
 | `send_waypoints.py` | Görev dosyasını odom'a çevirip `/mission_waypoints_cmd`'ye yollar (yer istasyonu GUI'si gibi → `waypoint_relay` → `/mission_status` ACTIVE → duba haritası dolar) |
 | `mission_*.yaml` | Simin ürettiği görev dosyaları (`run_mission` biçimi). Sim her açılışta `~/usv_sim`'e de yazar |
+| `overlay/` | YALNIZ SİM: allocation modları ve nav2 parametre profilleri. `ros2_ws`'e dokunmaz, build gerekmez. Ayrıntı: `overlay/README_overlay.md` |
 | `github_hazirla.sh` | Tek seferlik: `ros2_ws`'i GitHub'a yüklemeye hazırlamak için kullanıldı (submodule + vendor_patches) |
 
 ## Çalıştırma (tam kurulum, bu sırayla)
@@ -44,6 +45,26 @@ python3 ~/usv_sim/analysis/analyze_run.py "$RUN" --course ~/usv_sim/parkur_corri
 ```
 
 Kapatma: Jetson'da `~/usv_sim_link/start_perception_sim.sh stop`, diğerleri Ctrl-C.
+
+### Deney değişkenleri (yalnız bu oturum için, `ros2_ws` değişmez)
+
+| Değişken | Varsayılan | Etki |
+| --- | --- | --- |
+| `ALLOC_MODE` | boş: gerçek `thrust_allocator_node` + yanında izleyici (`/gnc/alloc_debug`) | `baseline`, `asym_scale`, `surge_priority`, `weighted`, `brake_priority`: gerçek allocator bu oturumda durdurulur, yerine `overlay/alloc_overlay_node.py` |
+| `ALLOC_ARGS` | boş | Ek parametre, örn. `"-p w_surge:=10.0"` |
+| `NAV2_PROFILE` | boş | `overlay/nav2_profiles/<ad>.yaml` değişiklikleri (virgülle birden fazla). `costmap_v2`: 20 m duvarlar kapalı, yumuşak şerit maliyeti açık, local inflation 2.0 m. `lookahead_2`, `lookahead_3`: ILOS Δ |
+
+Kullanılan ayarlar (`run_config.yaml`, varsa üretilen `nav2_params_used.yaml`) kayıt klasörüne `run_config/` olarak kopyalanır.
+
+```bash
+# 2x2 parkur karşılaştırması (her biri ayrı oturum; önce record_run.sh)
+MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                                          # T3 baseline
+ALLOC_MODE=brake_priority MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                 # T4
+NAV2_PROFILE=costmap_v2 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                   # T5
+ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh   # T6
+```
+
+Kontrol: `ros2 topic echo /gnc/alloc_debug --once` (ilk alan: 0 A, 1 B, 2 C, 3 D, 4 E).
 
 `MISSION_MODE=run_mission` eski yolu kullanır (dikkat: `/mission_status` yayınlamaz, `buoy_mapper` haritalamaz).
 `SEND_MISSION=false` görevi göndermez; `USE_RVIZ=true` Jetson'da RViz açar.
