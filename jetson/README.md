@@ -13,6 +13,18 @@ Jetson'daki `ros2_ws`'e dokunmaz; sadece onu sensör sürücüleri ve ArduPilot 
 | `overlay/` | YALNIZ SİM: allocation modları ve nav2 parametre profilleri. `ros2_ws`'e dokunmaz, build gerekmez. Ayrıntı: `overlay/README_overlay.md` |
 | `github_hazirla.sh` | Tek seferlik: `ros2_ws`'i GitHub'a yüklemeye hazırlamak için kullanıldı (submodule + vendor_patches) |
 
+## Temizlik (her oturumdan önce)
+
+Önceki oturumdan kalan düğümler topic'leri ikiler ve koşuyu geçersiz kılar (T4, T4b). `start_usv_sim.sh` bunları bulursa durur.
+```bash
+~/usv_sim_link/start_perception_sim.sh stop                                                        # Jetson
+pkill -KILL -f "ros2_ws/install/|.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_"  # Jetson
+ros2 daemon stop; ros2 daemon start                                                                # Jetson
+pkill -f usv_sim.py; pkill -f usv_ros_bridge.py; pkill -f rviz2                                    # PC
+```
+Kod güncellemesi SSHFS takılırsa: PC'de `git push jetson:navida-usv-sim main:refs/remotes/origin/main`,
+Jetson'da `cd ~/navida-usv-sim && git reset --hard origin/main`.
+
 ## Çalıştırma (tam kurulum, bu sırayla)
 
 ```bash
@@ -28,7 +40,7 @@ bash /mnt/nova_ssd/workspaces/isaac_ros-dev/src/rtdetr_zed_tracker/scripts/_cold
 ~/usv_sim_link/start_perception_sim.sh fusion
 # 5b Jetson  (isteğe bağlı) kayıt — görevden ÖNCE başlat, bitince Ctrl-C
 ~/usv_sim_link/record_run.sh corridor_t1
-# 6  Jetson  gerçek yığın + görev
+# 6  Jetson  gerçek yığın + görev (saha ayarları; önerilen sim ayarları için aşağıdaki T8 satırı)
 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh
 # 7  PC    RViz (füzyon haritası, planlar, costmap, kamera kutuları)
 source /opt/ros/humble/setup.bash && rviz2 -d ~/usv_sim/rviz/usv_sim.rviz --ros-args -p use_sim_time:=true
@@ -63,7 +75,7 @@ MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_s
 ALLOC_MODE=brake_priority MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                 # T4
 NAV2_PROFILE=costmap_v2 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                   # T5
 ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh   # T6
-ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh   # T7
+ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh   # T7 / T8 (önerilen; görevi elle: SEND_MISSION=false + send_waypoints.py)
 ```
 
 Kontrol: `ros2 topic echo /gnc/alloc_debug --once` (ilk alan: 0 A, 1 B, 2 C, 3 D, 4 E).

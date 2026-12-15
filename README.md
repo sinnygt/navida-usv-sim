@@ -23,6 +23,9 @@
 | `jetson/overlay/` | Yalnız sim: allocation modları (`alloc_modes.py`, `alloc_overlay_node.py`) ve nav2 parametre profilleri (`nav2_profile.py`, `nav2_profiles/`). `ros2_ws`'e dokunmaz |
 | `tests/` | İzole actuation testleri (`isolated_tests.py`, `analyze_isolated.py`) ve allocation birim testi |
 | `analysis/offline_alloc.py` | Bitmiş koşuların kuvvet/moment taleplerini tüm allocation modlarından geçirir (açık çevrim) |
+| `analysis/analyze_run.py` | Bir koşunun şekilleri ve metrikleri (`analysis/README.md`) |
+| `analysis/export_run_for_paper.py` | Bir koşudan makale için küçük paket: `paper_export.zip` (istatistik, iz, plan XTE, kamera hatası, costmap kesitleri) |
+| `analysis/export_ctrl.py` | Kontrol zinciri teşhisi: `ctrl_export.zip` (cmd_vel, PID çıkışları, alloc_debug, uygulanan itki, tüm planlar, behavior tree geçişleri) |
 | `results/` | Tarihli sonuç klasörleri (figürler PNG + PDF, metrikler) |
 | `parkur_seed<N>.json` | Çalıştırınca üretilir: tüm dubalar ve görev noktaları (yerel ENU + enlem/boylam) |
 | `gorev_noktalari_seed<N>.csv` | Çalıştırınca üretilir: GN1–GN5, dd.ddddddd formatında |
@@ -328,7 +331,60 @@ ALLOC_MODE=brake_priority MISSION_FILE=... ~/usv_sim_link/start_usv_sim.sh
 ```
 
 **Sınırlar.** Açık çevrim analiz baseline'ın kapalı çevrim taleplerini kullanır. İzole testlerde kontrol, gerçek
-düğümün emülasyonudur. Tam parkur karşılaştırması (T3-T6, 2x2) henüz yapılmadı. Overlay sahaya taşınmadı; bu ayrı karar.
+düğümün emülasyonudur. Parkurdaki sonuç (T6) bir sonraki bölümde. Overlay sahaya taşınmadı; bu ayrı karar.
+
+## Path following: planlama düzeltmeleri (yalnız sim, 2026-12-16)
+
+T5 ve T6 kayıtlarının kontrol zinciri (`analysis/export_ctrl.py`) incelendi. Son kapıdaki temasın ve koridordaki
+zikzağın asıl kaynağı allocation değil planlama çıktı. Hepsi yalnız sim oturumunda, `ros2_ws`'e dokunmadan düzeltildi.
+
+| Bulgu | Kanıt | Düzeltme (Jetson, `start_usv_sim.sh`) |
+| --- | --- | --- |
+| `nav2.launch.py` varsayılanı `nav_to_pose_bt:=stock`: Nav2'nin kendi ağacı, duvar saatine göre saniyede bir yeniden planlar. Parkur-1 ağacı (BuoyWorldChanged) bu yolda çalışmıyor | `/behavior_tree_log`: RateController + ComputePathToPose. Sim gerçek zamanın ~0.45'i hızında, bu yüzden sim zamanında ~2 Hz | `NAV_BT=conditional` (usv_bringup'taki koşullu ağaç: yalnız hedef değişince veya yol geçersizleşince) |
+| 1.0 m global costmap'te NavFn planlarının ~1/4'ü 1.2 m'lik geri ve sancağa dönük bir "kanca" ile başlıyor (başlangıç ızgaraya oturuyor) | İlk koridor: T5 23/78, T6 26/109 plan. 25°'den büyük ILOS yön sıçramalarının 12/15 ve 15/16'sı yeni plandan sonraki 0.15 s içinde | `NAV2_PROFILE=...,fine_map`: global çözünürlük 0.5 m. Boş harita (`maps/empty_map.yaml`) aynı kapsam ve orijinle yeniden üretilir |
+| lane_layer, tekne disk + `robot_inside_margin_m` (1.0 m) içindeyken dubayı DİSKİYLE birlikte siler; sonraki plan dubanın içinden geçer | T5'te duba tekne 1.4 m'deyken iki costmap'ten de kayboldu, 3 s sonra temas | `NAV2_PROFILE=...,keep_disc`: margin 0 (disk yalnız merkez diskin içindeyken, yani temastan sonra kalkar) |
+| Allocation asimetrisi (önceki bölüm) | T5'te pivotta uygulanan net X +3.3 N | `ALLOC_MODE=brake_priority` |
+
+**Sonuçlar** (`results/path_following_20261216/`, `runs_summary.csv`; aynı parkur, aynı görev):
+
+| Koşu | Ayar | Kapı | Rotaya XTE RMS / max | Dubaya en yakın | Plan | Pivot | Pivotta uygulanan X | ILOS yön hatası RMS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T5 | baseline + costmap_v2 | 7/8 | 1.78 / 4.54 m | 0.04 m (temas) | 278 | %30 | +3.3 N | 37° |
+| T6 | brake_priority + costmap_v2 | 7/8 | 1.34 / 3.12 m | 0.05 m (temas) | 350 | %23 | +0.3 N | 29° |
+| T7 | T6 + keep_disc, fine_map, conditional | 8/8 | 0.71 / 2.45 m | 1.66 m | 21 | %4 | +0.7 N | 10° |
+| T8 | T7 ile aynı (kamera füzyonu açık) | 8/8 | 0.82 / 2.64 m | 1.07 m | 22 | %14 | +0.4 N | 19° |
+
+T6'da brake_priority pivottaki ileri itkiyi kaldırdı ama koridordaki zikzak büyüdü: bir itici geri çalışırken E modu
+baseline'dan az yaw momenti veriyor (N/τn 0.039 vs 0.058), plan kancalarının tetiklediği düzeltmeler uzadı. T7 ile T8'de ilk
+koridorda kanca yok, yön hatası RMS 3 ile 6°, yanal salınım 0.17 ile 0.23 m (T5 0.49, T6 0.82 m). T7'de kamera füzyonu
+başlatılmamıştı (harita yalnız LiDAR); makale için T8 kullanıldı.
+
+**Not, hız hedefi:** `heading_speed_node` ILOS'un 0.5 m/s komutunu `surge_scale` 1.5 ile çarpar; gerçek hedef 0.75 m/s.
+`analyze_run.py`'nin "hız takip hatası" ölçeklenmemiş 0.5'e göre hesaplanır.
+
+**Açık kalanlar**
+- T8'de 6. ve 7. kapı arasında, yeni onaylanan dubalar yolu geçersiz kılınca ardışık planlar engel dubayı (58.8, 10.9)
+  bir iskeleden bir sancaktan geçti (iki yolun maliyeti neredeyse eşit), yaklaşık 16 s kayıp. Önceki planın tarafını
+  tercih eden bir histerezis gerekli.
+- İkinci kısımda ~12 s periyotlu, ~35° genlikli yavaş yön salınımı; yön PID'i daha yüksek seyir hızına (0.6 m/s) göre
+  yeniden ele alınmalı.
+- Her ayar 1 ile 2 koşu. Üç planlama düzeltmesinin ayrı katkısı ölçülmedi.
+- Sahaya aktarım ayrı karar. En kolayları `nav_to_pose_bt:=conditional` ve `robot_inside_margin_m: 0`. Sahada da stock
+  ağacın yeniden planlama hızı kontrol edilmeli.
+
+**Çalıştırma**
+```bash
+# Jetson (tam sıra ve temizlik: jetson/README.md)
+SEND_MISSION=false ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional \
+  MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh
+~/usv_sim_link/record_run.sh corridor_t8
+python3 ~/usv_sim_link/send_waypoints.py ~/usv_sim_link/mission_tum_corridor.yaml
+# PC
+rsync -a jetson:usv_bags/ ~/usv_bags/
+python3 analysis/analyze_run.py ~/usv_bags/<koşu> --course parkur_corridor.json
+python3 analysis/export_run_for_paper.py ~/usv_bags/<koşu> --course parkur_corridor.json
+python3 analysis/export_ctrl.py ~/usv_bags/<koşu>
+```
 
 ## Sistem tanımlamayı yeniden çalıştırma
 
@@ -369,5 +425,7 @@ python3 sysid/identify.py --train ~/Documents/bags/otonom_test2_export \
 - Jetson'daki güncel LiDAR duba tespiti, usv_gnc ve Nav2 ile kapalı çevrim test
 - RT-DETR kamera tespiti, ZED nokta bulutu (`/zed_node/point_cloud/cloud_registered`)
 - ArduPilot SITL entegrasyonu
-- Allocation ve costmap için tam parkur 2x2 karşılaştırması (T3-T6, senaryo başına en az 3 koşu)
+- Path following ayarlarının tekrarları (senaryo başına en az 3 koşu) ve üç planlama düzeltmesinin ayrı ayrı denenmesi
+- Engel çevresinde plan tarafı histerezisi; yön PID'inin 0.6 m/s seyir için ayarı
 - ILOS lookahead taraması (`NAV2_PROFILE=lookahead_2` / `lookahead_3`)
+- Sim ayarlarının sahaya aktarılması (ayrı karar)

@@ -42,3 +42,19 @@ Kayıt (`record_run.sh`) artık `/gnc/alloc_debug`, `/gnc/ap_joy_auto` ve `/sim/
 - `/sim/debug/actuation` (PC, köprü, 120 Hz): t dt cmd_L cmd_R motor_L motor_R T_L T_R X_thr N_thr
   X_damp N_damp Fx_b Fy_b Mz_b u v r. Isaac Sim'de GERÇEKTEN uygulanan itki ve kuvvetler (gövde ekseni).
   Güncel `usv_sim.py` + `usv_ros_bridge.py` gerekir; eski köprü yeni paketi sessizce yok sayar.
+
+## Nav2 profilleri (`NAV2_PROFILE`, virgülle birden fazla, sırayla birleşir)
+
+`nav2_profile.py`, kurulu `usv_bringup` paketinin bir kopyasını `~/.usv_sim_overlay/<profiller>` altında kurar
+(dosyalar sembolik bağ, `config/nav2_params.yaml` birleştirilmiş). Profilde üst düzey `_map: {resolution: ...}` varsa
+`maps/empty_map.yaml` aynı kapsam ve orijinle yeniden üretilir (global costmap çözünürlüğü static_layer'dan gelir).
+
+| Profil | Değişiklik |
+|---|---|
+| `costmap_v2` | 20 m dış bariyerler kapalı, yumuşak şerit maliyeti (lane_long_falloff_m 3.0) açık, local inflation 2.0 m |
+| `keep_disc` | `robot_inside_margin_m` 1.0 -> 0.0: tekne yaklaşınca duba diski costmap'ten silinmez |
+| `fine_map` | Global costmap (planlayıcı) 1.0 -> 0.5 m; plan başındaki "kanca" yok olur |
+| `lookahead_2`, `lookahead_3` | ILOS Δ 2 veya 3 m |
+
+Davranış ağacı ayrı değişkenle seçilir: `NAV_BT=conditional` (varsayılan `stock`).
+Önerilen (T7/T8): `ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional`.

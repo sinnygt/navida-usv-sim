@@ -30,7 +30,20 @@ Tanımlar:
 - **XTE:** başlangıç konumu + görev noktalarından oluşan çoklu çizgiye işaretli uzaklık; + iskele (sol).
   Aktif bölüm geri gitmez.
 - **Hız takip hatası:** `u` (sim gerçeği, gövde ileri hızı) − `u_d` (`/cmd_vel.linear.x`). Sadece SOG > 0.2 m/s iken.
+  Dikkat: `heading_speed_node` bu komutu `surge_scale` (1.5) ile çarpar; gerçek hız hedefi 0.75 m/s.
 - **ILOS yön hatası:** `/cmd_vel.angular.z`. ILOS eklentisi buraya yön hatasını yazar, `heading_speed_node` bunu okur.
 - **Kapı kayması:** kapı çizgisini geçerken merkezden uzaklık; + iskele. Pay = yarı genişlik − |kayma| − duba yarıçapı.
 - **Harita eşleme:** onaylı dubalar gerçek dubalara açgözlü en yakın eşleme ile bağlanır (2 m eşik).
   Eşleşmeyenler yanlış pozitif, eşleşmeyen gerçek dubalar kaçırılmış sayılır.
+
+## Diğer betikler
+
+```bash
+python3 ~/usv_sim/analysis/export_run_for_paper.py ~/usv_bags/<koşu> --course ~/usv_sim/parkur_corridor.json
+#   -> <koşu>/paper_export.zip: stats.json (topic hızları, plan XTE, plan sayısı, pivot oranı, pivotta uygulanan X,
+#      kamera menzil hatası, metrikler), track.csv, planxte.npy, camerr.npy, costmaps.npz, gates.csv, buoys.csv, run_config
+python3 ~/usv_sim/analysis/export_ctrl.py ~/usv_bags/<koşu>
+#   -> <koşu>/ctrl_export.zip: ctrl.npz (gt, cmd_vel [u_ref, e_psi], surge/yaw PID çıkışı, /gnc/alloc_debug,
+#      /sim/debug/actuation, /gnc/ap_joy_auto, tüm planlar) ve bt.csv (behavior tree geçişleri; nav2_msgs tipi betikte tanımlı)
+python3 ~/usv_sim/analysis/offline_alloc.py <koşu1> <koşu2> --names "Run 1,Run 2" --out <klasör>
+```

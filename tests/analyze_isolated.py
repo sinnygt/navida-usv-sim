@@ -121,8 +121,8 @@ def main():
     modes = [x for x in ["baseline", "asym_scale", "surge_priority", "weighted", "brake_priority"] if x in set(d["mode"])]
     # figure: braking and turns
     fig, axs = plt.subplots(2, 3, figsize=(7.16, 4.2))
-    for j, (test, title) in enumerate([(7, "Test 7: braking from 0.5 m/s"), (8, "Test 8: 90 deg port turn"),
-                                       (10, "Test 10: 90 deg starboard turn")]):
+    for j, (test, title) in enumerate([(7, "Braking from 0.5 m/s"), (8, "90° turn to port"),
+                                       (10, "90° turn to starboard")]):
         for mode in modes:
             g = d[(d.test == test) & (d["mode"] == mode)]
             if g.empty:
@@ -158,7 +158,7 @@ def main():
             fy = -math.sin(psi0) * X + math.cos(psi0) * Y
             axs[j].plot(fx.to_numpy(), fy.to_numpy(), c=COL[mode], lw=0.9, label=LAB[mode])
         axs[j].set_aspect("equal", adjustable="datalim")
-        axs[j].set_title(f"Test {test}", fontsize=8)
+        axs[j].set_title({8:"90° turn to port",9:"180° turn",10:"90° turn to starboard"}.get(test,f"Test {test}"), fontsize=8)
         axs[j].set_xlabel("Along initial heading [m]")
     axs[0].set_ylabel("Lateral, port positive [m]")
     axs[0].legend(fontsize=6)
