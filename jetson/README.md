@@ -52,7 +52,8 @@ Kapatma: Jetson'da `~/usv_sim_link/start_perception_sim.sh stop`, diğerleri Ctr
 | --- | --- | --- |
 | `ALLOC_MODE` | boş: gerçek `thrust_allocator_node` + yanında izleyici (`/gnc/alloc_debug`) | `baseline`, `asym_scale`, `surge_priority`, `weighted`, `brake_priority`: gerçek allocator bu oturumda durdurulur, yerine `overlay/alloc_overlay_node.py` |
 | `ALLOC_ARGS` | boş | Ek parametre, örn. `"-p w_surge:=10.0"` |
-| `NAV2_PROFILE` | boş | `overlay/nav2_profiles/<ad>.yaml` değişiklikleri (virgülle birden fazla). `costmap_v2`: 20 m duvarlar kapalı, yumuşak şerit maliyeti açık, local inflation 2.0 m. `lookahead_2`, `lookahead_3`: ILOS Δ |
+| `NAV2_PROFILE` | boş | `overlay/nav2_profiles/<ad>.yaml` değişiklikleri (virgülle birden fazla). `costmap_v2`: 20 m duvarlar kapalı, yumuşak şerit maliyeti açık, local inflation 2.0 m. `keep_disc`: tekne yaklaşınca duba diski silinmez (robot_inside_margin_m 0). `fine_map`: global costmap (planlayıcı) 0.5 m; boş harita aynı kapsamla yeniden üretilir. `lookahead_2`, `lookahead_3`: ILOS Δ |
+| `NAV_BT` | `stock` | `conditional`: usv_bringup'ın koşullu navigate_to_pose ağacı (yalnız hedef değişince / yol geçersizleşince planlar). `stock` duvar saatine göre saniyede bir planlar |
 
 Kullanılan ayarlar (`run_config.yaml`, varsa üretilen `nav2_params_used.yaml`) kayıt klasörüne `run_config/` olarak kopyalanır.
 
@@ -62,6 +63,7 @@ MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_s
 ALLOC_MODE=brake_priority MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                 # T4
 NAV2_PROFILE=costmap_v2 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh                   # T5
 ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2 MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh   # T6
+ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh   # T7
 ```
 
 Kontrol: `ros2 topic echo /gnc/alloc_debug --once` (ilk alan: 0 A, 1 B, 2 C, 3 D, 4 E).

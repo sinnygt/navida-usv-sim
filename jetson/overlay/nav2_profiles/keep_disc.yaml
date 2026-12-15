@@ -1,0 +1,17 @@
+_doc: >
+  T7: keep every buoy disc in the cost map until the hull is actually on it. lane_layer drops a
+  buoy (disc included) while the robot centre is within disc + robot_inside_margin_m. With the
+  default margin of 1.0 m a buoy vanished at 1.8 m centre distance (T5, T6 last gate) and the next
+  plan ran through it. Margin 0.0: the disc is suppressed only when the centre is inside the
+  0.825 m disc itself (a contact has already happened), so a plan can still start. Use together
+  with costmap_v2 (no barriers, discs only). Only this parameter changes.
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      lane_layer:
+        robot_inside_margin_m: 0.0
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      lane_layer:
+        robot_inside_margin_m: 0.0

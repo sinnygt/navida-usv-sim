@@ -15,6 +15,9 @@
 #   ALLOC_MODE=baseline|asym_scale|surge_priority|weighted|brake_priority: gerçek allocator süreci SADECE bu sim oturumunda
 #       durdurulur, yerine ~/usv_sim_link/overlay/alloc_overlay_node.py aynı isim/topic/parametrelerle çalışır.
 #       ~/ros2_ws'e hiçbir şey yazılmaz. ALLOC_ARGS="-p w_surge:=30.0" gibi ek parametre verilebilir.
+#   NAV_BT=stock|conditional (varsayılan stock): nav2.launch.py'nin nav_to_pose_bt argümanı. stock: Nav2'nin
+#       kendi ağacı, duvar saatine göre saniyede bir yeniden planlar (sim gerçek zamandan yavaşsa sim
+#       zamanında ~2 Hz). conditional: usv_bringup'taki ağaç, yalnız hedef değişince ya da yol geçersizleşince.
 #
 # Başlatılmayanlar (sim yerine geçiyor): micro-ROS agent/ArduPilot, Xsens, RoboSense, ZED, radyo.
 # PC'de önce: ./run_sensors.sh --sensors lidar   ve   ./run_bridge_jetson.sh
@@ -34,6 +37,7 @@ ALLOC_MODE="${ALLOC_MODE:-}"
 ALLOC_MONITOR="${ALLOC_MONITOR:-true}"
 ALLOC_ARGS="${ALLOC_ARGS:-}"
 NAV2_PROFILE="${NAV2_PROFILE:-}"
+NAV_BT="${NAV_BT:-stock}"
 GNC_PARAMS="${HOME}/ros2_ws/install/usv_gnc/share/usv_gnc/config/gnc_params.yaml"
 
 # Koşu ayarları record_run.sh tarafından kayıt klasörüne kopyalanır (çıkışta)
@@ -49,6 +53,7 @@ fi
 {
   echo "alloc_mode: ${ALLOC_MODE:-real_node}"
   echo "nav2_profile: ${NAV2_PROFILE:-none}"
+  echo "nav_to_pose_bt: ${NAV_BT}"
   echo "mission_file: ${MISSION_FILE}"
   echo "started_wall: $(date -Iseconds)"
 } > "${ACTIVE}/run_config.yaml"
@@ -61,17 +66,18 @@ timeout 30 ros2 topic echo /clock rosgraph_msgs/msg/Clock --once >/dev/null || {
 
 # Önceki oturumlardan kalan (öksüz) gerçek-yığın düğümleri varsa başlama: eski mode_mux /ap/joy'a
 # yazmaya devam eder ve tekneyi yönetir (2026-12-15 T5 denemesi: sabit komutla daire).
-stray="$(pgrep -af "${HOME}/ros2_ws/install/|alloc_overlay_node.py" || true)"
+# Nav2'nin C++ düğümleri /opt/ros altında çalışır; profil kullanılınca komut satırlarında ros2_ws geçmez
+stray="$(pgrep -af "${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_" || true)"
 if [[ -n "${stray}" ]]; then
     echo "HATA: önceki oturumdan kalan düğümler çalışıyor, önce kapat:"
     echo "${stray}"
-    echo "  kapatmak için: pkill -f \"${HOME}/ros2_ws/install/\"; pkill -f alloc_overlay_node.py"
+    echo "  kapatmak için: pkill -KILL -f \"${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_\""
     exit 1
 fi
 pids=()
 trap 'kill ${pids[@]} 2>/dev/null; wait' EXIT INT TERM
 ros2 launch usv_bringup nav2.launch.py use_sim_time:=true hitl:=true use_rviz:="${USE_RVIZ}" \
-    datum_lat:="${DLAT}" datum_lon:="${DLON}" datum_alt:="${DALT}" engage:=false lidar:=false buoys:=true &
+    datum_lat:="${DLAT}" datum_lon:="${DLON}" datum_alt:="${DALT}" engage:=false lidar:=false buoys:=true nav_to_pose_bt:="${NAV_BT}" &
 pids+=($!)
 
 # ---- allocation overlay (yalnız sim) ----

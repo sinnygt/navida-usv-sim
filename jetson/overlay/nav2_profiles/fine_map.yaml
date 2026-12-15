@@ -1,0 +1,13 @@
+_doc: >
+  T7: global cost map (planner) at 0.5 m instead of 1.0 m. The global resolution comes from the
+  free-space map maps/empty_map.yaml through static_layer, so the map is regenerated with the same
+  extent and origin. At 1.0 m about a quarter of the NavFn plans started with a 1.2 m hook to the
+  starboard side and backwards (T5, T6), and 80 to 95 % of the heading error jumps above 25 deg in
+  the first corridor came right after such a new plan. Also sets the global map resolution
+  parameter for consistency.
+_map:
+  resolution: 0.5
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      resolution: 0.5
