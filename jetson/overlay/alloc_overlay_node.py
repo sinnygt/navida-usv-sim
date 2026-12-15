@@ -71,11 +71,22 @@ class AllocOverlay(Node):
         self.pub = self.create_publisher(Joy, "/ap/joy", 10) if self.publish_cmd else None
         self.pub_dbg = self.create_publisher(Float64MultiArray, "/gnc/alloc_debug", 10)
         self.create_timer(1.0 / float(g("publish_rate")), self._tick)
+        if self.pub is not None:
+            # tek yazıcı olmalıyız: gerçek allocator da yayınlıyorsa komutlar karışır (T4 ilk deneme)
+            self.create_timer(5.0, self._check_single_writer)
         self.get_logger().warn(
             f"SIM overlay allocator: mode={self.alloc.mode} publish_cmd={self.publish_cmd} "
             f"f_max={self.alloc.f_max} B={self.alloc.B} y_T={self.alloc.y} "
             f"T=[{-self.alloc.t_rev}, {self.alloc.t_fwd}] N k={self.alloc.k:.4f} "
             f"invert=({self.inv_l},{self.inv_r})")
+
+    def _check_single_writer(self):
+        infos = self.get_publishers_info_by_topic(self.pub.topic_name)
+        if len(infos) > 1:
+            self.get_logger().error(
+                f"{self.pub.topic_name} üzerinde {len(infos)} yayıncı var: "
+                + ", ".join(f"{i.node_namespace.rstrip('/')}/{i.node_name}" for i in infos)
+                + " -> gerçek thrust_allocator_node hâlâ çalışıyor olabilir, koşu GEÇERSİZ")
 
     def _now(self):
         return self.get_clock().now().nanoseconds * 1e-9

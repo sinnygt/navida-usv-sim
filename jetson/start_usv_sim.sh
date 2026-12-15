@@ -78,6 +78,7 @@ OVL="${HERE}/overlay/alloc_overlay_node.py"
 if [[ -n "${ALLOC_MODE}" ]]; then
     echo "[alloc] gerçek thrust_allocator_node bekleniyor (bu oturumda durdurulacak, mod=${ALLOC_MODE})..."
     for _ in $(seq 1 60); do pgrep -f "lib/usv_gnc/thrust_allocator_node" >/dev/null && break; sleep 0.5; done
+    echo "[alloc] durdurulacak süreç(ler):"; pgrep -af "lib/usv_gnc/thrust_allocator_node" || echo "  (eşleşen süreç YOK)"
     # INT -> TERM -> KILL; her adımda en fazla 5 s bekle (Jetson'da rclpy kapanışı 1 s'den uzun sürebiliyor)
     stopped=false
     for sig in INT TERM KILL; do
@@ -95,6 +96,15 @@ if [[ -n "${ALLOC_MODE}" ]]; then
     python3 "${OVL}" --ros-args -r __node:=thrust_allocator_node -r /ap/joy:=/gnc/ap_joy_auto \
         $(alloc_params) -p use_sim_time:=true -p allocation_mode:="${ALLOC_MODE}" -p publish_cmd:=true ${ALLOC_ARGS} &
     pids+=($!)
+    # doğrulama: /gnc/ap_joy_auto'da tek yayıncı (overlay) olmalı
+    sleep 6
+    npub=$(ros2 topic info /gnc/ap_joy_auto 2>/dev/null | sed -n 's/Publisher count: //p')
+    echo "[alloc] /gnc/ap_joy_auto yayıncı sayısı: ${npub:-?}"
+    if [[ "${npub}" != "1" ]]; then
+        echo "HATA: /gnc/ap_joy_auto'da ${npub:-?} yayıncı var (1 olmalı). Çalışan allocator süreçleri:"
+        pgrep -af "thrust_allocator_node|alloc_overlay_node"
+        exit 1
+    fi
 elif [[ "${ALLOC_MONITOR}" == "true" ]]; then
     # shellcheck disable=SC2046
     python3 "${OVL}" --ros-args -r __node:=alloc_monitor $(alloc_params) -p use_sim_time:=true \
