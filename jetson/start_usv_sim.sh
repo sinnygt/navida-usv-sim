@@ -59,6 +59,15 @@ echo "[sim] /clock bekleniyor (PC'de köprü çalışıyor olmalı)..."
 # Tip açıkça verilir: verilmezse echo, keşif bitmeden (çok katılımcılı ağda yavaş) "Could not determine the type" deyip hemen çıkar.
 timeout 30 ros2 topic echo /clock rosgraph_msgs/msg/Clock --once >/dev/null || { echo "HATA: /clock gelmiyor. PC'de köprü açık mı, ROS_DOMAIN_ID aynı mı, aynı ağda mısınız?"; exit 1; }
 
+# Önceki oturumlardan kalan (öksüz) gerçek-yığın düğümleri varsa başlama: eski mode_mux /ap/joy'a
+# yazmaya devam eder ve tekneyi yönetir (2026-12-15 T5 denemesi: sabit komutla daire).
+stray="$(pgrep -af "${HOME}/ros2_ws/install/|alloc_overlay_node.py" || true)"
+if [[ -n "${stray}" ]]; then
+    echo "HATA: önceki oturumdan kalan düğümler çalışıyor, önce kapat:"
+    echo "${stray}"
+    echo "  kapatmak için: pkill -f \"${HOME}/ros2_ws/install/\"; pkill -f alloc_overlay_node.py"
+    exit 1
+fi
 pids=()
 trap 'kill ${pids[@]} 2>/dev/null; wait' EXIT INT TERM
 ros2 launch usv_bringup nav2.launch.py use_sim_time:=true hitl:=true use_rviz:="${USE_RVIZ}" \
