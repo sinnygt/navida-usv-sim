@@ -79,5 +79,5 @@ cp "$MISSION_FILE" "$OUT/mission.yaml" 2>/dev/null || echo "UYARI: görev dosyas
 
 echo "[kayıt] $OUT  ($n_pkg mesaj paketi tanımı kopyalandı: $(ls "$OUT/msg_defs" | tr '\n' ' '))"
 echo "[kayıt] start_usv_sim.sh'i şimdi başlat; görev bitince burada Ctrl-C."
-trap 'echo; echo "[kayıt] bitti: $OUT"; du -sh "$OUT"; echo "ended_wall: $(date -Iseconds)" >> "$OUT/meta.yaml"' EXIT
+trap 'echo; cp -r "$HOME/usv_bags/active" "$OUT/run_config" 2>/dev/null; echo "[kayıt] bitti: $OUT"; du -sh "$OUT"; echo "ended_wall: $(date -Iseconds)" >> "$OUT/meta.yaml"' EXIT
 ros2 bag record -o "$OUT/bag" "${TOPICS[@]}"

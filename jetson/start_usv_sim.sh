@@ -8,6 +8,8 @@
 #       /mission_status ACTIVE yayınlanır, buoy_mapper haritalamaya başlar (map_only_when_navigating).
 #   MISSION_MODE=run_mission: usv_mission/run_mission ile (dikkat: /mission_status yayınlamaz, harita dolmaz).
 #
+#   NAV2_PROFILE (boş=varsayılan): nav2_params.yaml değişiklikleri, yalnız bu oturum için, ros2_ws'e dokunmadan
+#       (overlay/nav2_profiles/<ad>.yaml; virgülle birden fazla, sırayla). Örn. NAV2_PROFILE=costmap_v2
 #   ALLOC_MODE (boş=varsayılan): gerçek usv_gnc/thrust_allocator_node aynen çalışır; yanında yalnızca
 #       izleyen overlay (/gnc/alloc_debug, komut YAYINLAMAZ) açılır. ALLOC_MONITOR=false ile o da kapanır.
 #   ALLOC_MODE=baseline|asym_scale|surge_priority|weighted|brake_priority: gerçek allocator süreci SADECE bu sim oturumunda
@@ -30,7 +32,25 @@ MISSION_MODE="${MISSION_MODE:-relay}"
 ALLOC_MODE="${ALLOC_MODE:-}"
 ALLOC_MONITOR="${ALLOC_MONITOR:-true}"
 ALLOC_ARGS="${ALLOC_ARGS:-}"
+NAV2_PROFILE="${NAV2_PROFILE:-}"
 GNC_PARAMS="${HOME}/ros2_ws/install/usv_gnc/share/usv_gnc/config/gnc_params.yaml"
+
+# Koşu ayarları record_run.sh tarafından kayıt klasörüne kopyalanır (çıkışta)
+ACTIVE="${HOME}/usv_bags/active"
+rm -rf "${ACTIVE}" && mkdir -p "${ACTIVE}"
+if [[ -n "${NAV2_PROFILE}" ]]; then
+    PFX="$(python3 "${HERE}/overlay/nav2_profile.py" "${NAV2_PROFILE}" | tail -1)"
+    [[ -d "${PFX}" ]] || { echo "HATA: nav2 profili kurulamadı"; exit 1; }
+    export AMENT_PREFIX_PATH="${PFX}:${AMENT_PREFIX_PATH}"
+    cp "${PFX}/share/usv_bringup/config/nav2_params.yaml" "${ACTIVE}/nav2_params_used.yaml"
+    echo "[nav2] profil ${NAV2_PROFILE}: ${PFX}"
+fi
+{
+  echo "alloc_mode: ${ALLOC_MODE:-real_node}"
+  echo "nav2_profile: ${NAV2_PROFILE:-none}"
+  echo "mission_file: ${MISSION_FILE}"
+  echo "started_wall: $(date -Iseconds)"
+} > "${ACTIVE}/run_config.yaml"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 read -r DLAT DLON DALT < <(python3 -c "import yaml,sys; d=yaml.safe_load(open(sys.argv[1]))['mission']['datum']; print(d[0], d[1], d[2] if len(d)>2 else 0.0)" "${MISSION_FILE}")
 echo "datum ${DLAT}, ${DLON} (${MISSION_FILE})"

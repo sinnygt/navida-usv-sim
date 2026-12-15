@@ -1,0 +1,21 @@
+_doc: >
+  T5/T6 cost map change, ONE factor: no 20 m outward lethal barriers on any buoy (they were also
+  painted on the obstacle buoys and closed the last gate). Every buoy stays a 0.825 m lethal disc;
+  the soft asymmetric side cost of lane_layer (lane_peak) is switched on instead, and the local map
+  gets the same inflation gradient the global (planner) map already has. Resolution, planner,
+  ILOS and allocation unchanged.
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      lane_layer:
+        side_extend_m: 0.0
+        lane_long_falloff_m: 3.0
+      inflation_layer:
+        inflation_radius: 2.0
+        cost_scaling_factor: 3.0
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      lane_layer:
+        side_extend_m: 0.0
+        lane_long_falloff_m: 3.0

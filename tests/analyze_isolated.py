@@ -129,11 +129,11 @@ def main():
                 continue
             ph = g[g.phase == ("brake" if test == 7 else "turn")]
             t = ph.t.values - ph.t.values[0]
-            axs[0, j].plot(t, ph.u, c=COL[mode], lw=0.9, label=LAB[mode])
+            axs[0, j].plot(t, ph.u.to_numpy(), c=COL[mode], lw=0.9, label=LAB[mode])
             if test == 7:
-                axs[1, j].plot(t, ph.X_thr, c=COL[mode], lw=0.9)
+                axs[1, j].plot(t, ph.X_thr.to_numpy(), c=COL[mode], lw=0.9)
             else:
-                axs[1, j].plot(t, np.degrees(np.unwrap(ph.yaw) - ph.yaw.values[0]), c=COL[mode], lw=0.9)
+                axs[1, j].plot(t, np.degrees(np.unwrap(ph.yaw.to_numpy()) - ph.yaw.values[0]), c=COL[mode], lw=0.9)
         axs[0, j].set_title(title, fontsize=8)
         axs[0, j].set_ylabel("Surge speed u [m/s]")
         axs[1, j].set_xlabel("Time [s]")
@@ -156,7 +156,7 @@ def main():
             Y = ph.y - ph.y.iloc[0]
             fx = math.cos(psi0) * X + math.sin(psi0) * Y
             fy = -math.sin(psi0) * X + math.cos(psi0) * Y
-            axs[j].plot(fx, fy, c=COL[mode], lw=0.9, label=LAB[mode])
+            axs[j].plot(fx.to_numpy(), fy.to_numpy(), c=COL[mode], lw=0.9, label=LAB[mode])
         axs[j].set_aspect("equal", adjustable="datalim")
         axs[j].set_title(f"Test {test}", fontsize=8)
         axs[j].set_xlabel("Along initial heading [m]")

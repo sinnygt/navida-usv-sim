@@ -245,13 +245,14 @@ class RosPlant:
             self.rclpy.spin_once(self.node, timeout_sec=0.005)
 
     def send_tau(self, tx, tn):
-        self.p_tx.publish(self.Float64(data=float(tx)))
+        self.p_tx.publish(self.Float64(data=float(tx)))  # noqa
         self.p_tn.publish(self.Float64(data=float(tn)))
 
     def send_cmd(self, cL, cR):
         m = self.Joy()
         m.header.stamp = self.node.get_clock().now().to_msg()
         nan = float("nan")
+        cL, cR = float(cL), float(cR)          # Joy.axes yalnız float kabul eder (int 0 reddedilir)
         m.axes = [-cL if self.inv_l else cL, nan, cR, nan]
         self.p_joy.publish(m)
 
