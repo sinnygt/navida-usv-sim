@@ -8,6 +8,12 @@
 #       /mission_status ACTIVE yayınlanır, buoy_mapper haritalamaya başlar (map_only_when_navigating).
 #   MISSION_MODE=run_mission: usv_mission/run_mission ile (dikkat: /mission_status yayınlamaz, harita dolmaz).
 #
+#   ALLOC_MODE (boş=varsayılan): gerçek usv_gnc/thrust_allocator_node aynen çalışır; yanında yalnızca
+#       izleyen overlay (/gnc/alloc_debug, komut YAYINLAMAZ) açılır. ALLOC_MONITOR=false ile o da kapanır.
+#   ALLOC_MODE=baseline|asym_scale|surge_priority|weighted|brake_priority: gerçek allocator süreci SADECE bu sim oturumunda
+#       durdurulur, yerine ~/usv_sim_link/overlay/alloc_overlay_node.py aynı isim/topic/parametrelerle çalışır.
+#       ~/ros2_ws'e hiçbir şey yazılmaz. ALLOC_ARGS="-p w_surge:=30.0" gibi ek parametre verilebilir.
+#
 # Başlatılmayanlar (sim yerine geçiyor): micro-ROS agent/ArduPilot, Xsens, RoboSense, ZED, radyo.
 # PC'de önce: ./run_sensors.sh --sensors lidar   ve   ./run_bridge_jetson.sh
 set -eo pipefail
@@ -21,6 +27,10 @@ USE_RVIZ="${USE_RVIZ:-false}"
 SEND_MISSION="${SEND_MISSION:-true}"
 MISSION_DELAY="${MISSION_DELAY:-25}"
 MISSION_MODE="${MISSION_MODE:-relay}"
+ALLOC_MODE="${ALLOC_MODE:-}"
+ALLOC_MONITOR="${ALLOC_MONITOR:-true}"
+ALLOC_ARGS="${ALLOC_ARGS:-}"
+GNC_PARAMS="${HOME}/ros2_ws/install/usv_gnc/share/usv_gnc/config/gnc_params.yaml"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 read -r DLAT DLON DALT < <(python3 -c "import yaml,sys; d=yaml.safe_load(open(sys.argv[1]))['mission']['datum']; print(d[0], d[1], d[2] if len(d)>2 else 0.0)" "${MISSION_FILE}")
 echo "datum ${DLAT}, ${DLON} (${MISSION_FILE})"
@@ -34,6 +44,33 @@ trap 'kill ${pids[@]} 2>/dev/null; wait' EXIT INT TERM
 ros2 launch usv_bringup nav2.launch.py use_sim_time:=true hitl:=true use_rviz:="${USE_RVIZ}" \
     datum_lat:="${DLAT}" datum_lon:="${DLON}" datum_alt:="${DALT}" engage:=false lidar:=false buoys:=true &
 pids+=($!)
+
+# ---- allocation overlay (yalnız sim) ----
+# gnc_params.yaml'daki thrust_allocator_node bölümü -p argümanlarına çevrilir (izleyici farklı isimle çalışır)
+alloc_params() {
+    python3 - "$GNC_PARAMS" <<'PY'
+import sys, yaml
+d = yaml.safe_load(open(sys.argv[1]))["thrust_allocator_node"]["ros__parameters"]
+print(" ".join(f"-p {k}:={str(v).lower() if isinstance(v, bool) else v}" for k, v in d.items()))
+PY
+}
+OVL="${HERE}/overlay/alloc_overlay_node.py"
+if [[ -n "${ALLOC_MODE}" ]]; then
+    echo "[alloc] gerçek thrust_allocator_node bekleniyor (bu oturumda durdurulacak, mod=${ALLOC_MODE})..."
+    for _ in $(seq 1 60); do pgrep -f "lib/usv_gnc/thrust_allocator_node" >/dev/null && break; sleep 0.5; done
+    pkill -INT -f "lib/usv_gnc/thrust_allocator_node" && sleep 1
+    pgrep -f "lib/usv_gnc/thrust_allocator_node" >/dev/null && { echo "HATA: gerçek allocator durmadı"; exit 1; }
+    # shellcheck disable=SC2046,SC2086
+    python3 "${OVL}" --ros-args -r __node:=thrust_allocator_node -r /ap/joy:=/gnc/ap_joy_auto \
+        $(alloc_params) -p use_sim_time:=true -p allocation_mode:="${ALLOC_MODE}" -p publish_cmd:=true ${ALLOC_ARGS} &
+    pids+=($!)
+elif [[ "${ALLOC_MONITOR}" == "true" ]]; then
+    # shellcheck disable=SC2046
+    python3 "${OVL}" --ros-args -r __node:=alloc_monitor $(alloc_params) -p use_sim_time:=true \
+        -p allocation_mode:=baseline -p publish_cmd:=false &
+    pids+=($!)
+fi
+
 if [[ "${SEND_MISSION}" == "true" ]]; then
     sleep "${MISSION_DELAY}"
     if [[ "${MISSION_MODE}" == "run_mission" ]]; then

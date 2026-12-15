@@ -13,6 +13,8 @@ Paketler (little-endian, sabit boyut):
     f_body: gövde çerçevesinde özgül kuvvet (ivmeölçerin göreceği), yerçekimi dahil [m/s^2]
   KOMUT  köprü -> sim  (varsayılan port 47002)
     magic 'USVC' | seq u32 | left f64 | right f64        (−1..1, sol/sağ itici)
+  DEBUG  sim -> köprü  (durum portu, isteğe bağlı; eski köprü boyutundan dolayı yok sayar)
+    magic 'USVD' | seq u32 | t f64 | dt f64 | DBG_FIELDS (f64 her biri)
 """
 import socket
 import struct
@@ -22,6 +24,11 @@ STATE_FMT = "<4sI d 3d 4d 3d 3d 3d"
 STATE_SIZE = struct.calcsize(STATE_FMT)
 CMD_FMT = "<4sI d d"
 CMD_SIZE = struct.calcsize(CMD_FMT)
+DBG_FIELDS = ("cmd_L", "cmd_R", "motor_L", "motor_R", "T_L", "T_R", "X_thr", "N_thr",
+              "X_damp", "N_damp", "Fx_b", "Fy_b", "Mz_b", "u", "v", "r")
+DBG_FMT = "<4sI d d " + " ".join("d" for _ in DBG_FIELDS)
+DBG_SIZE = struct.calcsize(DBG_FMT)
+DBG_MAGIC = b"USVD"
 STATE_MAGIC = b"USVS"
 CMD_MAGIC = b"USVC"
 DEFAULT_STATE_PORT = 47001
@@ -42,6 +49,19 @@ def unpack_state(data):
         return None
     return dict(seq=v[1], t=v[2], pos=v[3:6], quat=v[6:10], v_world=v[10:13],
                 w_world=v[13:16], f_body=v[16:19])
+
+
+def pack_debug(seq, t, dt, vals):
+    return struct.pack(DBG_FMT, DBG_MAGIC, seq & 0xFFFFFFFF, float(t), float(dt), *map(float, vals))
+
+
+def unpack_debug(data):
+    if len(data) != DBG_SIZE:
+        return None
+    v = struct.unpack(DBG_FMT, data)
+    if v[0] != DBG_MAGIC:
+        return None
+    return dict(seq=v[1], t=v[2], dt=v[3], vals=v[4:])
 
 
 def pack_cmd(seq, left, right):
@@ -81,6 +101,13 @@ class SimSide:
         except OSError:
             pass
 
+    def send_debug(self, t, dt, vals):
+        self.dseq = getattr(self, "dseq", 0) + 1
+        try:
+            self.tx.sendto(pack_debug(self.dseq, t, dt, vals), self.dst)
+        except OSError:
+            pass
+
     def poll(self):
         """Bekleyen tüm komut paketlerini okur; en sonuncusu geçerli olur."""
         while True:
@@ -116,6 +143,7 @@ class BridgeSide:
         self.tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.dst = (sim_host, cmd_port)
         self.seq = 0
+        self.debug = []          # recv_states sırasında gelen DEBUG paketleri (pop_debug ile alınır)
 
     def recv_states(self, max_n=1000):
         out = []
@@ -127,7 +155,15 @@ class BridgeSide:
             s = unpack_state(data)
             if s is not None:
                 out.append(s)
+            elif len(data) == DBG_SIZE:
+                d = unpack_debug(data)
+                if d is not None and len(self.debug) < 5000:
+                    self.debug.append(d)
         return out
+
+    def pop_debug(self):
+        d, self.debug = self.debug, []
+        return d
 
     def send_cmd(self, left, right):
         self.seq += 1

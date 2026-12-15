@@ -33,6 +33,16 @@ MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_s
 source /opt/ros/humble/setup.bash && rviz2 -d ~/usv_sim/rviz/usv_sim.rviz --ros-args -p use_sim_time:=true
 ```
 
+Görev bitince (tekne GN6'da):
+
+```bash
+# 8  Jetson  kayıt terminalinde Ctrl-C ("[kayıt] bitti: ..." satırını bekle)
+# 9  PC    kaydı al ve analiz et (şekiller + metrikler -> <koşu>/analysis/)
+rsync -a jetson:usv_bags/ ~/usv_bags/
+RUN=$(ls -td ~/usv_bags/*/ | head -1); echo "$RUN"
+python3 ~/usv_sim/analysis/analyze_run.py "$RUN" --course ~/usv_sim/parkur_corridor.json
+```
+
 Kapatma: Jetson'da `~/usv_sim_link/start_perception_sim.sh stop`, diğerleri Ctrl-C.
 
 `MISSION_MODE=run_mission` eski yolu kullanır (dikkat: `/mission_status` yayınlamaz, `buoy_mapper` haritalamaz).

@@ -1,0 +1,124 @@
+{
+ "Run 1": {
+  "replay_check": {
+   "median_abs_cmd_err": 1.9596351097384e-08,
+   "frac_within_0.02": 0.8275517487508922,
+   "X_pivot_recorded": 3.5252466201782227
+  },
+  "pivot_s": 23.757295150295064,
+  "mission_s": 150.68248183884467,
+  "brake_request_frac": 0.364739471805853,
+  "brake_request_frac_pivot": 0.9935760171306209,
+  "baseline": {
+   "X_pivot_mean": 3.4985040928152387,
+   "N_pivot_mean_abs": 3.856212555601134,
+   "brake_to_forward_frac": 0.9702544031311154,
+   "X_res_rms": 3.5887192601298565,
+   "N_res_rms": 3.7844024396751137,
+   "sat_frac": 0.3123483226266952,
+   "X_res_rms_pivot": 5.922770791291958,
+   "N_res_rms_pivot": 7.642267411376194
+  },
+  "asym_scale": {
+   "X_pivot_mean": -0.5449779343915314,
+   "N_pivot_mean_abs": 2.268912289168065,
+   "brake_to_forward_frac": 0.0,
+   "X_res_rms": 0.9944651501224971,
+   "N_res_rms": 4.715436810273353,
+   "sat_frac": 0.5256245538900786,
+   "X_res_rms_pivot": 2.022210735636821,
+   "N_res_rms_pivot": 9.277901278108502
+  },
+  "surge_priority": {
+   "X_pivot_mean": -2.2355106446934077,
+   "N_pivot_mean_abs": 1.592699205047314,
+   "brake_to_forward_frac": 0.0,
+   "X_res_rms": 0.3979086485564525,
+   "N_res_rms": 5.035298553605108,
+   "sat_frac": 0.5256245538900786,
+   "X_res_rms_pivot": 0.8518715226283262,
+   "N_res_rms_pivot": 9.974080263580433
+  },
+  "weighted": {
+   "X_pivot_mean": -1.4556542874633842,
+   "N_pivot_mean_abs": 1.9046417479393238,
+   "brake_to_forward_frac": 0.0684931506849315,
+   "X_res_rms": 0.5684539892062492,
+   "N_res_rms": 4.872928472424653,
+   "sat_frac": 0.5256245538900786,
+   "X_res_rms_pivot": 1.1715868621959038,
+   "N_res_rms_pivot": 9.652369326885523
+  },
+  "brake_priority": {
+   "X_pivot_mean": -2.2358040814570916,
+   "N_pivot_mean_abs": 1.5925818303418409,
+   "brake_to_forward_frac": 0.0,
+   "X_res_rms": 0.42939792509772484,
+   "N_res_rms": 5.04506113090747,
+   "sat_frac": 0.5256245538900786,
+   "X_res_rms_pivot": 0.8519001994667403,
+   "N_res_rms_pivot": 9.974111527904606
+  }
+ },
+ "Run 2": {
+  "replay_check": {
+   "median_abs_cmd_err": 2.0549374701861467e-08,
+   "frac_within_0.02": 0.8131382831907259,
+   "X_pivot_recorded": 3.659226894378662
+  },
+  "pivot_s": 26.019874459188202,
+  "mission_s": 160.977580792026,
+  "brake_request_frac": 0.38931824454871655,
+  "brake_request_frac_pivot": 0.9654046997389034,
+  "baseline": {
+   "X_pivot_mean": 3.6393109426262504,
+   "N_pivot_mean_abs": 3.9144448687326916,
+   "brake_to_forward_frac": 0.9613612194257356,
+   "X_res_rms": 3.5388838332182124,
+   "N_res_rms": 3.8406083633862016,
+   "sat_frac": 0.32597295059343084,
+   "X_res_rms_pivot": 5.817322381957173,
+   "N_res_rms_pivot": 7.540994683851909
+  },
+  "asym_scale": {
+   "X_pivot_mean": -0.4771779818775211,
+   "N_pivot_mean_abs": 2.3000410953988704,
+   "brake_to_forward_frac": 0.0,
+   "X_res_rms": 1.0050371569045693,
+   "N_res_rms": 4.797117982097938,
+   "sat_frac": 0.484681203422578,
+   "X_res_rms_pivot": 1.8545786828125925,
+   "N_res_rms_pivot": 9.196591040900856
+  },
+  "surge_priority": {
+   "X_pivot_mean": -2.0595774957039112,
+   "N_pivot_mean_abs": 1.6670812898683143,
+   "brake_to_forward_frac": 0.0,
+   "X_res_rms": 0.059262919099360205,
+   "N_res_rms": 5.1145141293992475,
+   "sat_frac": 0.484681203422578,
+   "X_res_rms_pivot": 0.12888513233921567,
+   "N_res_rms_pivot": 9.848458092630725
+  },
+  "weighted": {
+   "X_pivot_mean": -1.2875949879900828,
+   "N_pivot_mean_abs": 1.9758742929538458,
+   "brake_to_forward_frac": 0.12584190003544843,
+   "X_res_rms": 0.4163784601920358,
+   "N_res_rms": 4.949791070071042,
+   "sat_frac": 0.484681203422578,
+   "X_res_rms_pivot": 0.8038408284483334,
+   "N_res_rms_pivot": 9.53140763418047
+  },
+  "brake_priority": {
+   "X_pivot_mean": -2.0675749121426197,
+   "N_pivot_mean_abs": 1.6638823232928306,
+   "brake_to_forward_frac": 0.0,
+   "X_res_rms": 0.20530881486612332,
+   "N_res_rms": 5.129370886239296,
+   "sat_frac": 0.484681203422578,
+   "X_res_rms_pivot": 0.14206420270821687,
+   "N_res_rms_pivot": 9.851427281188606
+  }
+ }
+}

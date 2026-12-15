@@ -401,6 +401,11 @@ class USVDynamics:
                 F += f_t
                 T += np.cross(r_thr[i], f_t)
 
-        self.last = dict(wet_frac=wet_frac, thrust=thrust * submerged,
-                         eta_here=float(self.waves.elevation(pos[0], pos[1], t)))
+        th_app = thrust * submerged
+        self.last = dict(wet_frac=wet_frac, thrust=th_app,
+                         eta_here=float(self.waves.elevation(pos[0], pos[1], t)),
+                         # gövde çerçevesi, ağırlık merkezine göre (debug: /sim/debug/actuation)
+                         X_thr=float(th_app.sum()), N_thr=float(-(self.thr_pts[:, 1] * th_app).sum()),
+                         X_damp=float(f_b[0]), N_damp=float(t_b[2]),
+                         F_body=R.T @ F, T_body=R.T @ T)
         return F, T

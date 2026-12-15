@@ -16,6 +16,7 @@ böylece Nav2, usv_gnc ve algılama zinciri değişmeden simülasyonda çalış�
 Yayınlanan:  /clock  /odom  /tf (odom->base_link)  /tf_static  /imu/data  /gnss  /gnss_pose
              /filter/positionlla  /filter/quaternion  /filter/euler  /filter/twist  /filter/velocity
              /sim/ground_truth/odom (gürültüsüz, değerlendirme için)
+             /sim/debug/actuation (Float64MultiArray: t, dt, sim_link.DBG_FIELDS; uygulanan itki)
              /imu/angular_velocity  /imu/acceleration (Xsens sürücüsü gibi, Vector3Stamped)
 Dinlenen:    joy_topics (varsayılan /gnc/ap_joy_auto, /gnc/ap_joy_manual; Jetson yığınıyla /ap/joy)
 
@@ -51,6 +52,7 @@ from geometry_msgs.msg import (PoseStamped, QuaternionStamped, TransformStamped,
                                Vector3Stamped)
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
+from std_msgs.msg import Float64MultiArray, MultiArrayDimension
 from sensor_msgs.msg import Imu, Joy, NavSatFix, NavSatStatus, PointCloud2
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
@@ -95,6 +97,10 @@ class UsvRosBridge(Node):
         self.pub_clock = P(Clock, "/clock", qos) if self.publish_clock else None
         self.pub_odom = P(Odometry, "/odom", qos) if self.publish_odom else None
         self.pub_gt = P(Odometry, "/sim/ground_truth/odom", qos)
+        # simde gerçekten uygulanan itki/kuvvetler (değerlendirme için; gerçek teknede karşılığı yok)
+        self.pub_act = P(Float64MultiArray, "/sim/debug/actuation", qos)
+        self.act_dim = [MultiArrayDimension(label="t,dt," + ",".join(sim_link.DBG_FIELDS),
+                                            size=2 + len(sim_link.DBG_FIELDS), stride=1)]
         self.pub_imu = P(Imu, "/imu/data", qos)
         self.pub_gnss = P(NavSatFix, "/gnss", qos)
         self.pub_gnss_pose = P(PoseStamped, "/gnss_pose", qos)
@@ -223,6 +229,11 @@ class UsvRosBridge(Node):
     # ------------------------------------------------------------------ çıkış: sim -> ROS
     def tick(self):
         states = self.link.recv_states()
+        for d in self.link.pop_debug():
+            m = Float64MultiArray()
+            m.layout.dim = self.act_dim
+            m.data = [float(d["t"]), float(d["dt"])] + [float(x) for x in d["vals"]]
+            self.pub_act.publish(m)
         if not states:
             return
         self.last_state = states[-1]

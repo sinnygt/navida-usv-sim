@@ -526,6 +526,14 @@ def main():
         cmd = ctrl.command(t, yaw, w[2], pos)
         F, T = dyn.compute_wrench(pos, q, v, w, t, cmd, dt)
         bridge.apply(pos, F, T)
+        if link is not None:
+            # gerçekten uygulanan itki ve kuvvetler (köprü -> /sim/debug/actuation)
+            L_ = dyn.last
+            vb = quat_wxyz_to_rot(q).T @ v
+            wb = quat_wxyz_to_rot(q).T @ w
+            link.send_debug(t, dt, (cmd[0], cmd[1], dyn.motor[0], dyn.motor[1], L_["thrust"][0], L_["thrust"][1],
+                                    L_["X_thr"], L_["N_thr"], L_["X_damp"], L_["N_damp"],
+                                    L_["F_body"][0], L_["F_body"][1], L_["T_body"][2], vb[0], vb[1], wb[2]))
         state["t"] = t + dt
         state["pose"] = (pos, q, v, w)
         state["cmd"] = cmd

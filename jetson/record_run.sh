@@ -36,7 +36,9 @@ TOPICS=(
   /odom /sim/ground_truth/odom
   /filter/positionlla /filter/quaternion /filter/velocity /imu/angular_velocity
   # güdüm / kontrol: Nav2 -> ILOS (cmd_vel: linear.x = hız ref, angular.z = yön hatası) -> kuvvet -> motor
-  /cmd_vel /gnc/surge_force /gnc/yaw_moment /gnc/control_mode /ap/joy
+  /cmd_vel /gnc/surge_force /gnc/yaw_moment /gnc/control_mode /ap/joy /gnc/ap_joy_auto
+  # allocation debug (overlay/alloc_overlay_node.py) ve simde gerçekten uygulanan itki (köprü)
+  /gnc/alloc_debug /sim/debug/actuation
   /plan /local_plan /local_costmap/local_costmap/active_segment
   # costmap'ler: always_send_full_costmap=True, her mesaj tam harita (local 120x120 @2 Hz, global @0.2 Hz)
   /local_costmap/costmap /global_costmap/costmap
@@ -70,6 +72,7 @@ cp "$MISSION_FILE" "$OUT/mission.yaml" 2>/dev/null || echo "UYARI: görev dosyas
   echo "started_wall: $(date -Iseconds)"
   echo "mission_file: $MISSION_FILE"
   echo "ros2_ws_git: $(git -C "$HOME/ros2_ws" rev-parse --short HEAD 2>/dev/null || echo yok) $(git -C "$HOME/ros2_ws" rev-parse --abbrev-ref HEAD 2>/dev/null) dirty=$( [ -n "$(git -C "$HOME/ros2_ws" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
+  echo "alloc_mode_env: ${ALLOC_MODE:-unset} (asıl kaynak: /gnc/alloc_debug mode alanı)"
   echo "usv_sim_git: $(git -C "$HOME/navida-usv-sim" rev-parse --short HEAD 2>/dev/null || echo yok)"
   echo "topics: [$(IFS=,; echo "${TOPICS[*]}")]"
 } > "$OUT/meta.yaml"
