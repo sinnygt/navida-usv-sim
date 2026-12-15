@@ -29,6 +29,7 @@ USE_RVIZ="${USE_RVIZ:-false}"
 SEND_MISSION="${SEND_MISSION:-true}"
 MISSION_DELAY="${MISSION_DELAY:-25}"
 MISSION_MODE="${MISSION_MODE:-relay}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 ALLOC_MODE="${ALLOC_MODE:-}"
 ALLOC_MONITOR="${ALLOC_MONITOR:-true}"
 ALLOC_ARGS="${ALLOC_ARGS:-}"
@@ -51,7 +52,6 @@ fi
   echo "mission_file: ${MISSION_FILE}"
   echo "started_wall: $(date -Iseconds)"
 } > "${ACTIVE}/run_config.yaml"
-HERE="$(cd "$(dirname "$0")" && pwd)"
 read -r DLAT DLON DALT < <(python3 -c "import yaml,sys; d=yaml.safe_load(open(sys.argv[1]))['mission']['datum']; print(d[0], d[1], d[2] if len(d)>2 else 0.0)" "${MISSION_FILE}")
 echo "datum ${DLAT}, ${DLON} (${MISSION_FILE})"
 
