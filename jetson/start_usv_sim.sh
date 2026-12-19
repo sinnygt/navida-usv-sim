@@ -15,6 +15,10 @@
 #   ALLOC_MODE=baseline|asym_scale|surge_priority|weighted|brake_priority: gerçek allocator süreci SADECE bu sim oturumunda
 #       durdurulur, yerine ~/usv_sim_link/overlay/alloc_overlay_node.py aynı isim/topic/parametrelerle çalışır.
 #       ~/ros2_ws'e hiçbir şey yazılmaz. ALLOC_ARGS="-p w_surge:=30.0" gibi ek parametre verilebilir.
+#   PID_MODE (boş=varsayılan): gerçek usv_gnc/heading_speed_node aynen çalışır.
+#   PID_MODE=baseline|aw: gerçek heading_speed_node SADECE bu sim oturumunda durdurulur, yerine
+#       ~/usv_sim_link/overlay/heading_speed_overlay_node.py aynı isim/topic/parametrelerle çalışır.
+#       aw: hız PID'inde pivot tutma + koşullu integrasyon (integral windup düzeltmesi). PID_ARGS ile ek parametre.
 #   NAV_BT=stock|conditional (varsayılan stock): nav2.launch.py'nin nav_to_pose_bt argümanı. stock: Nav2'nin
 #       kendi ağacı, duvar saatine göre saniyede bir yeniden planlar (sim gerçek zamandan yavaşsa sim
 #       zamanında ~2 Hz). conditional: usv_bringup'taki ağaç, yalnız hedef değişince ya da yol geçersizleşince.
@@ -36,6 +40,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ALLOC_MODE="${ALLOC_MODE:-}"
 ALLOC_MONITOR="${ALLOC_MONITOR:-true}"
 ALLOC_ARGS="${ALLOC_ARGS:-}"
+PID_MODE="${PID_MODE:-}"
+PID_ARGS="${PID_ARGS:-}"
 NAV2_PROFILE="${NAV2_PROFILE:-}"
 NAV_BT="${NAV_BT:-stock}"
 GNC_PARAMS="${HOME}/ros2_ws/install/usv_gnc/share/usv_gnc/config/gnc_params.yaml"
@@ -52,6 +58,7 @@ if [[ -n "${NAV2_PROFILE}" ]]; then
 fi
 {
   echo "alloc_mode: ${ALLOC_MODE:-real_node}"
+  echo "pid_mode: ${PID_MODE:-real_node}"
   echo "nav2_profile: ${NAV2_PROFILE:-none}"
   echo "nav_to_pose_bt: ${NAV_BT}"
   echo "mission_file: ${MISSION_FILE}"
@@ -67,11 +74,11 @@ timeout 30 ros2 topic echo /clock rosgraph_msgs/msg/Clock --once >/dev/null || {
 # Önceki oturumlardan kalan (öksüz) gerçek-yığın düğümleri varsa başlama: eski mode_mux /ap/joy'a
 # yazmaya devam eder ve tekneyi yönetir (2026-12-15 T5 denemesi: sabit komutla daire).
 # Nav2'nin C++ düğümleri /opt/ros altında çalışır; profil kullanılınca komut satırlarında ros2_ws geçmez
-stray="$(pgrep -af "${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_" || true)"
+stray="$(pgrep -af "${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|heading_speed_overlay_node.py|/opt/ros/humble/lib/nav2_" || true)"
 if [[ -n "${stray}" ]]; then
     echo "HATA: önceki oturumdan kalan düğümler çalışıyor, önce kapat:"
     echo "${stray}"
-    echo "  kapatmak için: pkill -KILL -f \"${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_\""
+    echo "  kapatmak için: pkill -KILL -f \"${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|heading_speed_overlay_node.py|/opt/ros/humble/lib/nav2_\""
     exit 1
 fi
 pids=()
@@ -125,6 +132,40 @@ elif [[ "${ALLOC_MONITOR}" == "true" ]]; then
     python3 "${OVL}" --ros-args -r __node:=alloc_monitor $(alloc_params) -p use_sim_time:=true \
         -p allocation_mode:=baseline -p publish_cmd:=false &
     pids+=($!)
+fi
+
+# ---- hız/yön PID overlay (yalnız sim) ----
+if [[ -n "${PID_MODE}" ]]; then
+    pid_params() {
+        python3 - "$GNC_PARAMS" <<'PY'
+import sys, yaml
+d = yaml.safe_load(open(sys.argv[1]))["heading_speed_node"]["ros__parameters"]
+print(" ".join(f"-p {k}:={str(v).lower() if isinstance(v, bool) else v}" for k, v in d.items()))
+PY
+    }
+    REAL_HS="lib/usv_gnc/heading_speed_node"
+    echo "[pid] gerçek heading_speed_node bekleniyor (bu oturumda durdurulacak, mod=${PID_MODE})..."
+    for _ in $(seq 1 60); do pgrep -f "${REAL_HS}" >/dev/null && break; sleep 0.5; done
+    stopped=false
+    for sig in INT TERM KILL; do
+        pkill -"${sig}" -f "${REAL_HS}" || true
+        for _ in $(seq 1 25); do
+            pgrep -f "${REAL_HS}" >/dev/null || { stopped=true; break; }
+            sleep 0.2
+        done
+        [[ "${stopped}" == "true" ]] && { echo "[pid] gerçek heading_speed_node durduruldu (SIG${sig})"; break; }
+    done
+    [[ "${stopped}" == "true" ]] || { echo "HATA: gerçek heading_speed_node durmadı:"; pgrep -af "${REAL_HS}"; exit 1; }
+    # shellcheck disable=SC2046,SC2086
+    python3 "${HERE}/overlay/heading_speed_overlay_node.py" --ros-args -r __node:=heading_speed_node \
+        $(pid_params) -p use_sim_time:=true -p pid_mode:="${PID_MODE}" ${PID_ARGS} &
+    pids+=($!)
+    sleep 6
+    npub=$(ros2 topic info /gnc/surge_force 2>/dev/null | sed -n 's/Publisher count: //p')
+    echo "[pid] /gnc/surge_force yayıncı sayısı: ${npub:-?}"
+    if [[ "${npub}" != "1" ]]; then
+        echo "HATA: /gnc/surge_force'ta ${npub:-?} yayıncı var (1 olmalı):"; pgrep -af "heading_speed"; exit 1
+    fi
 fi
 
 if [[ "${SEND_MISSION}" == "true" ]]; then

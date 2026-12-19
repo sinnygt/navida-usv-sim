@@ -7,7 +7,7 @@
 #   run_jetson.sh perception                  RT-DETR + fusion'ı arka planda başlat
 #   run_jetson.sh wait_topic TOPIC SANİYE     topic'ten bir mesaj gelene kadar bekle
 #   run_jetson.sh stack KEY=VAL ...           start_usv_sim.sh'i (SEND_MISSION=false) arka planda başlat
-#   run_jetson.sh wait_ready SANİYE           Nav2 aktif + (ALLOC_MODE varsa) tek allocator doğrulaması
+#   run_jetson.sh wait_ready SANİYE           Nav2 aktif + (ALLOC_MODE/PID_MODE varsa) tek yayıncı doğrulaması
 #   run_jetson.sh record AD GÖREV.yaml        record_run.sh'i arka planda başlat, kayıt klasörünü yaz
 #   run_jetson.sh stop_record                 kaydı Ctrl-C ile durdur (run_config kopyalanır)
 #   run_jetson.sh stop_stack                  yığını Ctrl-C ile durdur
@@ -19,7 +19,7 @@ set -u
 L="$HOME/usv_sim_link"
 LOGD="$HOME/usv_bags/run_logs"
 mkdir -p "$LOGD"
-PAT="${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_"
+PAT="${HOME}/ros2_ws/install/|${HOME}/.usv_sim_overlay/|alloc_overlay_node.py|heading_speed_overlay_node.py|/opt/ros/humble/lib/nav2_"
 CONTAINER="isaac_ros_dev-aarch64-container"
 
 ros_env() { set +u; source /opt/ros/humble/setup.bash; source "$HOME/ros2_ws/install/setup.bash"; set -u; }
@@ -103,11 +103,14 @@ case "$cmd" in
         fi
         if [ "$active" = true ]; then
             # ALLOC_MODE verildiyse start_usv_sim tek yayıncı kontrolünü yazar; onu da bekle
+            ready=true
             if grep -q "^ALLOC_MODE=." "$LOGD/stack.env" 2>/dev/null; then
-                grep -q "^\[alloc\] /gnc/ap_joy_auto yayıncı sayısı: 1" "$LOGD/stack.log" && { echo "hazır (allocator tek)"; exit 0; }
-            else
-                sleep 3; echo "hazır"; exit 0
+                grep -q "^\[alloc\] /gnc/ap_joy_auto yayıncı sayısı: 1" "$LOGD/stack.log" || ready=false
             fi
+            if grep -q "^PID_MODE=." "$LOGD/stack.env" 2>/dev/null; then
+                grep -q "^\[pid\] /gnc/surge_force yayıncı sayısı: 1" "$LOGD/stack.log" || ready=false
+            fi
+            [ "$ready" = true ] && { sleep 3; echo "hazır"; exit 0; }
         fi
         sleep 2
     done

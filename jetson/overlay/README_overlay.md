@@ -58,3 +58,25 @@ Kayıt (`record_run.sh`) artık `/gnc/alloc_debug`, `/gnc/ap_joy_auto` ve `/sim/
 
 Davranış ağacı ayrı değişkenle seçilir: `NAV_BT=conditional` (varsayılan `stock`).
 Önerilen (T7/T8): `ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional`.
+
+## Hız PID overlay (`PID_MODE`)
+
+`heading_speed_overlay_node.py`, `usv_gnc/heading_speed_node.py`'nin kopyasıdır (aynı isim, topic, QoS, dt mantığı,
+parametreler). `PID_MODE` boşsa gerçek düğüm aynen çalışır. Verilirse gerçek düğüm yalnız bu sim oturumunda
+durdurulur, `/gnc/surge_force` için tek yayıncı doğrulanır. `use_sim_time` false ise overlay hiçbir şey yayınlamaz.
+
+| Mod | Ne yapar |
+|---|---|
+| `baseline` | Orijinal PID, birebir (`tests/test_pid_overlay.py`: 100 000 rastgele adımda fark 0) |
+| `aw` | Hız PID'inde: pivotta (ILOS `linear.x` <= 0.01, çıkış >= 0.05) integral çıkışa katılmaz ve güncellenmez; girişte saklanır, çıkışta geri yüklenir. Pivot dışında koşullu integrasyon: integral, çıkışı [-79, +200] dışına iten yönde büyümez (-79: 2 x 3.2 N geri itki / 0.081). Yön PID'i aynen. |
+
+Neden: smoke_r01'de seyirde biriken integral (Ki*I ~ +45) pivotta sıfır hız referansına rağmen ileri kuvvet istiyor;
+çıkış ±200'e hiç ulaşmadığı için klasik anti-windup tek başına çözmez. Açık çevrim tekrar oynatmada (smoke_r01)
+pivotta tau_x > 0 oranı baseline 265/272, aw 0/272. Bu kapalı çevrim sonucu değildir.
+
+```bash
+PID_MODE=aw ALLOC_MODE=brake_priority ... ~/usv_sim_link/start_usv_sim.sh
+PID_MODE=aw PID_ARGS="-p spd_pivot_restore:=0.5" ...
+python3 run/run.py --name best_aw --n 3 --preset best_aw      # PC
+```
+Parametreler: `spd_brake_limit` (79), `spd_pivot_on` (0.01), `spd_pivot_off` (0.05), `spd_pivot_restore` (1.0; 0 = sıfırla).

@@ -48,6 +48,8 @@ PRESETS = {
     "field": "",
     # T7/T8: simde en iyi bilinen ayar
     "best": "ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional",
+    # best + hız PID anti-windup (pivot tutma + koşullu integrasyon)
+    "best_aw": "ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional PID_MODE=aw",
 }
 
 
