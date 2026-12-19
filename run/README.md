@@ -62,6 +62,8 @@ o ana kadarki koşuların raporu yazılır.
 | loc_pos_err_rms_m, loc_hdg_err_rms_deg | `/odom` - sim gerçeği (GNSS gürültüsü eklenince anlam kazanır) |
 | n_plans, plans_per_min | yeniden planlama sıklığı |
 
+Koşu başına şekil `fig_ref_actual`: referans ve gerçek; plan görünüşünde rota ve iz, yanal konum (rota izdüşümü
+ve gerçek), yön (ILOS'un istediği ve gerçek), ileri hız (hedef ve gerçek).
 Koşu başına şekil `fig_speed_position`: hız (hedef, gerçek, /odom), hız hatası, rotaya XTE, en yakın duba
 açıklığı, lokalizasyon hatası; kapı geçişleri dikey çizgi.
 

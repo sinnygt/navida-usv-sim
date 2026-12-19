@@ -24,6 +24,11 @@ Metrikler (sabit set, her koşu için aynı):
   u_cruise_mps       hedef > 0 iken medyan ileri hız
   loc_pos_err_rms_m, loc_pos_err_max_m, loc_hdg_err_rms_deg   /odom - sim gerçeği (lokalizasyon)
   n_plans, plans_per_min  (export_run_for_paper çalıştıysa)
+
+Şekiller (<koşu>/analysis/):
+  fig_ref_actual     referans ve gerçek: x(t), y(t) (referans = görev rotasında aktif bölüme izdüşüm),
+                     yön (ILOS'un istediği yön = gerçek yön + yön hatası), ileri hız (hedef = 1.5 x cmd_vel)
+  fig_speed_position hız, hız hatası, rotaya XTE, gövde-duba açıklığı, lokalizasyon hatası
 """
 import argparse
 import csv
@@ -138,6 +143,7 @@ def compute(run, name="", course_path=None):
     )
     (an / "run_metrics.json").write_text(json.dumps(row, indent=1, ensure_ascii=False))
     figure(run, ts, sp, serr, clear, m, row)
+    figure_ref(run, ts, sp, course, row)
     return row
 
 
@@ -181,6 +187,81 @@ def figure(run, ts, sp, serr, clear, m, row):
     for ext in ("png", "pdf"):
         fig.savefig(run / "analysis" / f"fig_speed_position.{ext}", dpi=200)
     plt.close(fig)
+
+
+def route_projection(ts, course):
+    """Her örnek için görev rotasının aktif bölümüne (analyze_run'ın 'segment' sütunu) izdüşüm."""
+    poly = np.array([(ts["x_m"][0], ts["y_m"][0])] + [(w["x"], w["y"]) for w in course["waypoints"]], float)
+    seg = np.clip(np.nan_to_num(ts["segment"]).astype(int), 0, len(poly) - 2)
+    a, b = poly[seg], poly[seg + 1]
+    d = b - a
+    p = np.column_stack([ts["x_m"], ts["y_m"]])
+    t = np.clip(np.einsum("ij,ij->i", p - a, d) / np.maximum(np.einsum("ij,ij->i", d, d), 1e-9), 0, 1)
+    return a + t[:, None] * d
+
+
+def figure_ref(run, ts, sp, course, row):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 8, "axes.grid": True, "grid.alpha": 0.3})
+    t = ts["t_s"]
+    ref = route_projection(ts, course)
+    psi = np.unwrap(ts["yaw_rad"]) if "yaw_rad" in ts else None
+    gate_t = gate_times(run)
+    fig = plt.figure(figsize=(7.2, 9.0))
+    gs = fig.add_gridspec(4, 1, height_ratios=[1.15, 1, 1, 1])
+    m0 = fig.add_subplot(gs[0])
+    ax = [m0] + [fig.add_subplot(gs[i]) for i in (1, 2, 3)]
+    for i in (2, 3):
+        ax[i].sharex(ax[1])
+    # plan görünüşü: referans rota (başlangıç + GN), gerçek iz, dubalar
+    poly = np.array([(ts["x_m"][0], ts["y_m"][0])] + [(w["x"], w["y"]) for w in course["waypoints"]])
+    for bb in course["buoys"]:
+        m0.scatter(bb["x"], bb["y"], s=14, edgecolors="k", linewidths=0.4, zorder=5,
+                   c={"edge": "#ff8c00", "obstacle": "#7f7f7f", "target": "#9467bd"}.get(bb["type"], "k"))
+    m0.plot(poly[:, 0], poly[:, 1], "k--", lw=0.9, marker="D", ms=3, label="reference route (start + waypoints)")
+    m0.plot(ts["x_m"], ts["y_m"], c="#1f77b4", lw=1.1, label="actual (ground truth)")
+    m0.set_aspect("equal", adjustable="datalim"); m0.set_xlabel("East x [m]"); m0.set_ylabel("North y [m]")
+    m0.legend(fontsize=6.5, loc="upper left", ncol=2)
+    ax = [ax[0]] + ax[1:]
+    k = 1
+    ax[k].plot(t, ref[:, 1], c="k", ls="--", lw=1.0, label="reference (route, active segment)")
+    ax[k].plot(t, ts["y_m"], c="#1f77b4", lw=1.1, label="actual (ground truth)")
+    ax[k].set_ylabel("North y [m]")
+    ax[k].legend(fontsize=6.5, loc="lower left")
+    ax[1].set_title(f"lateral position, cross-track error to route: RMS {row['xte_rms_m']} m, max {row['xte_max_m']} m", fontsize=7)
+    if psi is not None:
+        psi_d = psi + ts["ilos_hdg_err_rad"]
+        ax[2].plot(t, np.degrees(psi_d), c="k", ls="--", lw=0.9, label="desired (ILOS)")
+        ax[2].plot(t, np.degrees(psi), c="#1f77b4", lw=1.1, label="actual")
+        ax[2].legend(fontsize=6.5, loc="upper left")
+        ax[2].set_title(f"heading error RMS {row['hdg_err_rms_deg']} deg", fontsize=7)
+    ax[2].set_ylabel("Heading [deg]")
+    ax[3].plot(t, sp, c="k", ls="--", lw=0.9, label=f"setpoint ({SURGE_SCALE} x cmd_vel)")
+    ax[3].plot(t, ts["u_gt_mps"], c="#1f77b4", lw=1.1, label="actual (ground truth)")
+    ax[3].set_ylabel("Surge speed [m/s]"); ax[3].legend(fontsize=6.5, loc="lower left")
+    ax[3].set_title(f"speed error RMS {row['speed_err_rms_mps']} m/s while cruising", fontsize=7)
+    ax[3].set_xlabel("Time since mission start [s]")
+    for a in ax[1:]:
+        for g in gate_t:
+            a.axvline(g, c="#ff8c00", ls=":", lw=0.7)
+    fig.suptitle(f"{row['run']}  |  reference vs actual (dotted: gate passages)", fontsize=8)
+    fig.tight_layout()
+    for ext in ("png", "pdf"):
+        fig.savefig(run / "analysis" / f"fig_ref_actual.{ext}", dpi=200)
+    plt.close(fig)
+
+
+def gate_times(run):
+    out = []
+    g = run / "analysis" / "gates.csv"
+    if g.exists():
+        with open(g) as f:
+            for r in csv.DictReader(f):
+                if r.get("t") not in (None, ""):
+                    out.append(float(r["t"]))
+    return out
 
 
 def append(table, row):
