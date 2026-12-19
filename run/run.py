@@ -60,13 +60,22 @@ def log(msg):
 
 
 def jet(args, timeout=120, check=True, logf=None):
-    """Jetson'da run_jetson.sh çalıştır."""
-    cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", JETSON, f"{JH} {args}"]
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        raise Abort(f"Jetson komutu zaman aşımı ({timeout} s): {args}")
-    out = (r.stdout + r.stderr).strip()
+    """Jetson'da run_jetson.sh çalıştır. Bağlantı KURULAMADIYSA (komut hiç çalışmadı) tekrar dener:
+    yoğun DDS trafiğinde (LiDAR + kamera aynı ağda) ssh'in ilk bağlantısı zaman aşımına düşebiliyor."""
+    cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=10",
+           "-o", "ServerAliveCountMax=6", JETSON, f"{JH} {args}"]
+    for attempt in range(1, 6):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise Abort(f"Jetson komutu zaman aşımı ({timeout} s): {args}")
+        out = (r.stdout + r.stderr).strip()
+        if r.returncode == 255 and re.search(r"connect to host|Connection timed out|No route to host|"
+                                             r"Connection refused|Could not resolve", out) and attempt < 5:
+            log(f"  ssh bağlanamadı ({attempt}/5), tekrar: {out.splitlines()[-1] if out else ''}")
+            time.sleep(5 * attempt)
+            continue
+        break
     if logf:
         logf.write(f"$ jetson {args}\n{out}\n")
         logf.flush()
@@ -114,20 +123,34 @@ def pc_cleanup():
     left = subprocess.run(["pgrep", "-af", "usv_sim.py|usv_ros_bridge.py"], capture_output=True, text=True).stdout.strip()
     if left:
         raise Abort(f"PC'de kapanmayan süreçler:\n{left}")
+    restart_daemon()
+
+
+def restart_daemon():
+    """ros2 CLI daemon'u bozulunca (xmlrpc Fault: !rclpy.ok()) her 'ros2 topic' çağrısı hata verir."""
+    subprocess.run(ros_pc("ros2 daemon stop; ros2 daemon start"), capture_output=True, text=True, timeout=60)
 
 
 def wait_clock(timeout, procs):
-    t0 = time.time()
+    """Köprünün /clock'unu bekle. ros2 CLI'nin ilk keşfi birkaç saniye sürer, deneme süresi bu yüzden uzun."""
+    t0, last_msg, err = time.time(), 0, ""
     while time.time() - t0 < timeout:
         for p in procs:
             if not p.alive():
                 raise Abort(f"PC: {p.name} kapandı (log: {p.f.name})")
-        r = subprocess.run(ros_pc("timeout 6 ros2 topic echo /clock rosgraph_msgs/msg/Clock --once"),
+        r = subprocess.run(ros_pc("timeout 20 ros2 topic echo /clock rosgraph_msgs/msg/Clock --once"),
                            capture_output=True, text=True)
         if r.returncode == 0:
             return time.time() - t0
-        time.sleep(3)
-    raise Abort(f"/clock {timeout} s içinde gelmedi (sim veya köprü açılmadı)")
+        err = (r.stdout + r.stderr).strip()[-300:]
+        if "rclpy.ok" in err or "xmlrpc" in err:
+            log("  ros2 daemon bozuk, yeniden başlatılıyor")
+            restart_daemon()
+        if time.time() - last_msg > 30:
+            log(f"  /clock bekleniyor ({time.time() - t0:.0f} s)")
+            last_msg = time.time()
+        time.sleep(2)
+    raise Abort(f"/clock {timeout} s içinde gelmedi (sim veya köprü açılmadı). Son deneme: {err or 'çıktı yok'}")
 
 
 def course_tag(course, seed):
@@ -191,7 +214,8 @@ def run_one(a, i, seed, cdir, table):
         run_dir_j = m.group(1)
 
         log(f"görev gönderiliyor, bitişi bekleniyor (en fazla {a.mission_timeout} s)")
-        cmd = ["ssh", "-o", "BatchMode=yes", JETSON,
+        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=10",
+               "-o", "ServerAliveCountMax=12", JETSON,
                "bash -c 'source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && "
                f"python3 ~/usv_sim_link/send_waypoints.py $HOME/{mission_j} --wait-done {a.mission_timeout}'"]
         with open(logs / f"{name}_mission.log", "w") as mf:
