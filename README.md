@@ -25,6 +25,8 @@
 | `analysis/offline_alloc.py` | Bitmiş koşuların kuvvet/moment taleplerini tüm allocation modlarından geçirir (açık çevrim) |
 | `analysis/analyze_run.py` | Bir koşunun şekilleri ve metrikleri (`analysis/README.md`) |
 | `analysis/export_run_for_paper.py` | Bir koşudan makale için küçük paket: `paper_export.zip` (istatistik, iz, plan XTE, kamera hatası, costmap kesitleri) |
+| `run/run.py` | Tek komutla N koşu (temizlik, sim, köprü, algı, yığın, kayıt, görev, kapatma, analiz) ve karşılaştırma raporu. Ayrıntı: `run/README.md` |
+| `analysis/run_metrics.py`, `analysis/run_report.py` | Sabit metrik seti (koşu başına satır + hız/konum hatası şekli) ve grup karşılaştırma tablosu/şekilleri |
 | `analysis/export_ctrl.py` | Kontrol zinciri teşhisi: `ctrl_export.zip` (cmd_vel, PID çıkışları, alloc_debug, uygulanan itki, tüm planlar, behavior tree geçişleri) |
 | `results/` | Tarihli sonuç klasörleri (figürler PNG + PDF, metrikler) |
 | `parkur_seed<N>.json` | Çalıştırınca üretilir: tüm dubalar ve görev noktaları (yerel ENU + enlem/boylam) |
@@ -332,6 +334,19 @@ ALLOC_MODE=brake_priority MISSION_FILE=... ~/usv_sim_link/start_usv_sim.sh
 
 **Sınırlar.** Açık çevrim analiz baseline'ın kapalı çevrim taleplerini kullanır. İzole testlerde kontrol, gerçek
 düğümün emülasyonudur. Parkurdaki sonuç (T6) bir sonraki bölümde. Overlay sahaya taşınmadı; bu ayrı karar.
+
+## Toplu koşu: run (2026-12-19)
+
+Aynı ayarla N koşu tek komutla (PC):
+```bash
+python3 run/run.py --name field_base --n 3 --preset field   # saha ayarları
+python3 run/run.py --name best --n 3 --preset best          # T7/T8 ayarı
+python3 run/run.py --report-only --names field_base,best
+```
+Her koşu `~/usv_bags/runs/all_runs.csv`'ye sabit metriklerle bir satır ekler (başarı, kapı, gövde-duba açıklığı,
+rotaya XTE, yön hatası, pivot, süre, harita hatası, yanlış duba, hız hatası, lokalizasyon hatası, plan sıklığı).
+Rapor: grup özet tablosu, metrik kutu grafikleri, tüm rotalar, XTE/hız hatası dağılımları ve kapı başına açıklık.
+Önkoşullar ve ayrıntı: `run/README.md`.
 
 ## Path following: planlama düzeltmeleri (yalnız sim, 2026-12-16)
 

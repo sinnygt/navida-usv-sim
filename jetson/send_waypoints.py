@@ -7,6 +7,10 @@ Yer istasyonu GUI'sinin radyo köprüsü üzerinden yaptığının aynısı. run
 yayınlamadığı için onunla duba haritası hiç dolmaz (map_only_when_navigating varsayılan true).
 
     python3 send_waypoints.py ~/usv_sim_link/mission_tum_corridor.yaml
+    python3 send_waypoints.py <görev.yaml> --wait-done 900     # görev bitene kadar bekle (kampanya)
+
+--wait-done SANİYE: onaydan sonra /mission_status'u izler, ilerlemeyi yazar ve görev bitince çıkar.
+Çıkış kodu: 0 NAV2_SUCCEEDED, 3 ABORTED/CANCELED/REJECTED, 4 süre doldu, 1 gönderim hatası.
 """
 import math
 import sys
@@ -26,10 +30,17 @@ except ImportError:
                 math.radians(lat - lat0) * _R, alt - alt0)
 
 
+STATE = {0: "IDLE", 1: "ACTIVE", 2: "SUCCEEDED", 3: "ABORTED", 4: "CANCELED", 5: "REJECTED"}
+
+
 def main():
-    if len(sys.argv) < 2:
-        sys.exit("kullanım: send_waypoints.py <mission.yaml>")
-    doc = yaml.safe_load(open(sys.argv[1]))
+    import argparse
+    import time
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mission")
+    ap.add_argument("--wait-done", type=float, default=0.0, help="görev bitene kadar bekle [s duvar saati]; 0 = bekleme")
+    a = ap.parse_args()
+    doc = yaml.safe_load(open(a.mission))
     m = doc.get("mission", doc)
     d = m["datum"]
     lat0, lon0, alt0 = d[0], d[1], (d[2] if len(d) > 2 else 0.0)
@@ -109,8 +120,33 @@ def main():
           + (", relay onayladı" if accepted else "") + ":")
     for i, (x, y) in enumerate(pts, 1):
         print(f"  GN{i}: x={x:7.2f}  y={y:7.2f}")
+    sys.stdout.flush()
+
+    code = 0
+    if a.wait_done > 0:
+        if MissionStatus is None:
+            sys.exit("HATA: --wait-done için usv_gnc_msgs gerekli (~/ros2_ws/install/setup.bash)")
+        t0, last, n_seen, seen_active = time.time(), None, len(status), False
+        code = 4
+        while time.time() - t0 < a.wait_done:
+            rclpy.spin_once(node, timeout_sec=0.2)
+            for m in status[n_seen:]:
+                key = (int(m.nav2_state), int(m.current_waypoint))
+                if key != last:
+                    print(f"[görev {time.time() - t0:6.1f} s] {STATE.get(key[0], key[0])}, "
+                          f"hedef GN{key[1] + 1}/{int(m.total_waypoints)}", flush=True)
+                    last = key
+                seen_active |= key[0] == 1
+            n_seen = len(status)
+            # bitiş durumu ancak bu görev ACTIVE olduktan sonra (ya da doğrudan REJECTED) geçerli
+            if last is not None and (last[0] == 5 or (seen_active and last[0] in (2, 3, 4))):
+                code = 0 if last[0] == 2 else 3
+                break
+        print(f"SONUÇ: {'SUCCEEDED' if code == 0 else 'TIMEOUT' if code == 4 else STATE.get(last[0], '?')} "
+              f"({time.time() - t0:.0f} s)", flush=True)
     node.destroy_node()
     rclpy.shutdown()
+    sys.exit(code)
 
 
 if __name__ == "__main__":

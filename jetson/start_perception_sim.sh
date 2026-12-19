@@ -61,4 +61,6 @@ running || { echo "Container '$CONTAINER' çalışmıyor. Önce ayrı terminalde
   echo "  bash /mnt/nova_ssd/workspaces/isaac_ros-dev/src/rtdetr_zed_tracker/scripts/_coldstart.sh"; exit 1; }
 
 # _attach.sh ile aynı giriş: admin kullanıcısı, workspace cwd, login shell.
-exec docker exec -it -u admin -w "$WS" "$CONTAINER" bash -lc "$CMD"
+# terminal yoksa (campaign_jetson.sh arka planda başlatır) -t verilmez
+TTY=-i; [ -t 0 ] && TTY=-it
+exec docker exec $TTY -u admin -w "$WS" "$CONTAINER" bash -lc "$CMD"

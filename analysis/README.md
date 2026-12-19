@@ -46,4 +46,10 @@ python3 ~/usv_sim/analysis/export_ctrl.py ~/usv_bags/<koşu>
 #   -> <koşu>/ctrl_export.zip: ctrl.npz (gt, cmd_vel [u_ref, e_psi], surge/yaw PID çıkışı, /gnc/alloc_debug,
 #      /sim/debug/actuation, /gnc/ap_joy_auto, tüm planlar) ve bt.csv (behavior tree geçişleri; nav2_msgs tipi betikte tanımlı)
 python3 ~/usv_sim/analysis/offline_alloc.py <koşu1> <koşu2> --names "Run 1,Run 2" --out <klasör>
+python3 ~/usv_sim/analysis/run_metrics.py ~/usv_bags/<koşu> --name AD --table ~/usv_bags/runs/all_runs.csv
+#   -> <koşu>/analysis/run_metrics.json + fig_speed_position.png; sabit metrik satırı tabloya eklenir
+python3 ~/usv_sim/analysis/run_report.py ~/usv_bags/runs/all_runs.csv --names a,b --out <klasör>
+#   -> summary.md/csv, fig_compare_metrics, fig_compare_tracks, fig_compare_errors (ayrıntı: run/README.md)
 ```
+
+`timeseries.csv` artık `yaw_rad` (sim gerçeği yön) sütununu da içerir (gövde-duba açıklığı için).

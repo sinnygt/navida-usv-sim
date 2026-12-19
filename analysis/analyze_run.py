@@ -471,12 +471,13 @@ def main():
     with open(out / "timeseries.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["t_s", "x_m", "y_m", "u_ref_mps", "u_gt_mps", "u_est_mps", "sog_mps", "ilos_hdg_err_rad",
-                    "xte_m", "segment", "loc_pos_err_m", "loc_hdg_err_deg"])
+                    "xte_m", "segment", "loc_pos_err_m", "loc_hdg_err_deg", "yaw_rad"])
+        YAW = np.angle(np.exp(1j * rs_yaw(ref_traj)))
         for i in range(len(T)):
             w.writerow([f"{T[i] - t_start:.3f}", f"{X[i]:.3f}", f"{Y[i]:.3f}", f"{u_ref[i]:.3f}",
                         f"{U_gt[i]:.3f}", f"{U_est[i]:.3f}", f"{SOG[i]:.3f}", f"{e_ilos[i]:.4f}",
                         f"{xte[i]:.3f}", seg[i], "" if pos_err is None else f"{pos_err[i]:.3f}",
-                        "" if hdg_err is None else f"{hdg_err[i]:.2f}"])
+                        "" if hdg_err is None else f"{hdg_err[i]:.2f}", f"{YAW[i]:.4f}"])
 
     # ─────────── şekiller ───────────
     tr = T - t_start
