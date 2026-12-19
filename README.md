@@ -267,18 +267,123 @@ Notlar:
 
 ## Jetson'daki gerçek yığınla (usv_gnc + Nav2 + duba detektörü)
 
-Kurulum (bir kez, PC'de): depoyu Jetson'a SSHFS üzerinden klonla ve `~/usv_sim_link` olarak bağla.
+Simde gerçek Jetson yazılımı değiştirilmeden çalışır: Isaac Sim ve köprü PC'de, algı (RT-DETR + fusion) Jetson'daki
+Isaac ROS container'ında, usv_gnc + Nav2 + buoy_mapper Jetson'da. Sim'e özel her şey bu depoda (`jetson/`, `jetson/overlay/`);
+`~/ros2_ws`'e hiçbir şey yazılmaz.
+
+### Kurulum (bir kez)
+
 ```bash
-git clone ~/usv_sim ~/jetson/navida-usv-sim
+# PC: depoyu Jetson'a kopyala ve ~/usv_sim_link olarak bağla
+git clone ~/usv_sim ~/jetson/navida-usv-sim            # SSHFS bağlıyken
 ssh jetson 'mv ~/usv_sim_link ~/usv_sim_link.bak 2>/dev/null; ln -s ~/navida-usv-sim/jetson ~/usv_sim_link'
 ```
-Çalıştırma:
+Ön koşullar: `ssh jetson` parolasız çalışır; PC'de `/opt/ros/humble`, `pip install --user rosbags matplotlib numpy pyyaml`.
+
+### Kodu güncelleme (her değişiklikten sonra)
+
 ```bash
-cd ~/usv_sim && ./run_sensors.sh --sensors lidar --course corridor --wind 0 --current 0   # PC T1
-cd ~/usv_sim && ./run_bridge_jetson.sh                                                    # PC T2
-MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh     # Jetson
+# PC
+cd ~/usv_sim && git add -A && git commit -m "..." && git push origin main
+git push jetson:navida-usv-sim main:refs/remotes/origin/main      # SSHFS gerekmez
+# Jetson
+cd ~/navida-usv-sim && git reset --hard origin/main && git log --oneline -1
 ```
-Güncelleme: PC'de commit, sonra `git -C ~/jetson/navida-usv-sim pull`. Ayrıntılar `jetson/README.md`.
+
+### Ayarlar
+
+| Ad | Jetson ortamı (`start_usv_sim.sh`) | Not |
+|---|---|---|
+| `field` | (boş) | Saha yazılımı ve parametreleri, değişiklik yok |
+| `best` | `ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional` | Simde en iyi bilinen (T7/T8, smoke); aşağıdaki bölümlere bakın |
+
+### A) Tek komut: `run/run.py` (önerilen)
+
+Temizlik, sim, köprü, algı, yığın, kayıt, görev, kapatma, rsync ve analizi her koşu için sırayla yapar.
+```bash
+# Jetson, ayrı terminal, AÇIK KALMALI (container zaten çalışıyorsa gerekmez: docker ps)
+bash /mnt/nova_ssd/workspaces/isaac_ros-dev/src/rtdetr_zed_tracker/scripts/_coldstart.sh
+# PC
+cd ~/usv_sim
+python3 run/run.py --name smoke --n 1 --preset best                 # tek koşu
+python3 run/run.py --name field_base --n 3 --preset field           # 3 koşu, saha ayarı
+python3 run/run.py --name best --n 3 --preset best
+python3 run/run.py --report-only --names field_base,best           # grupları karşılaştır
+```
+Bir koşu ~7-8 dk. Ctrl-C o anki koşuyu düzgün kapatır. Çıktılar: koşu klasörü `~/usv_bags/<tarih>_<grup>_rNN/`
+(`analysis/fig_speed_position.png` dahil), grup `~/usv_bags/runs/<grup>/` (`runs.csv`, `report/`), tüm koşular
+`~/usv_bags/runs/all_runs.csv`. Seçenekler ve metrik tanımları: `run/README.md`.
+
+### B) Elle, adım adım
+
+Terminaller: PC T1-T3; Jetson J0 (container), J1 (algı, kontrol, görev), J2 (yığın), J3 (kayıt); hepsi `ssh jetson`.
+
+**0. Temizlik** (önceki oturumdan kalan düğümler topic'leri ikiler, koşuyu geçersiz kılar)
+```bash
+~/usv_sim_link/run_jetson.sh cleanup                                      # J1, "temiz" yazmalı
+pkill -f usv_sim.py; pkill -f usv_ros_bridge.py                           # PC
+source /opt/ros/humble/setup.bash && ros2 daemon stop; ros2 daemon start  # PC (bozuk daemon /clock'u gizler)
+```
+
+**1. Sim ve köprü (PC)**
+```bash
+cd ~/usv_sim && ./run_sensors.sh --sensors all --zed-frame-skip 2 --course corridor --wind 0 --current 0   # T1
+cd ~/usv_sim && ./run_bridge_jetson.sh                                                                    # T2
+```
+Sim her açılışta `~/usv_sim/mission_tum_corridor.yaml` ve `parkur_corridor.json` yazar.
+
+**2. Algı (Jetson)**
+```bash
+bash /mnt/nova_ssd/workspaces/isaac_ros-dev/src/rtdetr_zed_tracker/scripts/_coldstart.sh   # J0, container yoksa; açık kalır
+~/usv_sim_link/run_jetson.sh perception                       # J1: RT-DETR + fusion arka planda (log: ~/usv_bags/run_logs/)
+~/usv_sim_link/run_jetson.sh wait_topic /depth_fusion_node/tracked_objects 180   # J1, "ok" yazmalı
+```
+Ön planda ayrı terminallerde görmek isterseniz: `start_perception_sim.sh rtdetr` ve `start_perception_sim.sh fusion`.
+
+**3. Gerçek yığın, görev göndermeden (Jetson J2)**
+```bash
+SEND_MISSION=false ALLOC_MODE=brake_priority NAV2_PROFILE=costmap_v2,keep_disc,fine_map NAV_BT=conditional \
+  MISSION_FILE=~/usv_sim_link/mission_tum_corridor.yaml ~/usv_sim_link/start_usv_sim.sh
+# saha ayarı için yalnız: SEND_MISSION=false MISSION_FILE=... ~/usv_sim_link/start_usv_sim.sh
+```
+Logda: profil satırları, `[alloc] gerçek allocator durduruldu`, `/gnc/ap_joy_auto yayıncı sayısı: 1`, Nav2 aktif.
+`HATA` ile başlayan satır varsa devam etmeyin. Kontrol (J1, önce `source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash`):
+`ros2 topic echo /gnc/alloc_debug --once` (ilk alan 4 = E modu), `ros2 topic info /gnc/ap_joy_auto` (yayıncı 1).
+
+**4. RViz (PC T3, isteğe bağlı)**
+```bash
+source /opt/ros/humble/setup.bash && rviz2 -d ~/usv_sim/rviz/usv_sim.rviz --ros-args -p use_sim_time:=true
+```
+
+**5. Kayıt ve görev (Jetson)**
+```bash
+~/usv_sim_link/record_run.sh corridor_tN                                                   # J3, önce kayıt
+source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && \
+  python3 ~/usv_sim_link/send_waypoints.py ~/usv_sim_link/mission_tum_corridor.yaml --wait-done 900   # J1
+```
+`send_waypoints.py` waypoint_relay'i bekler, görevin alındığını `/mission_status` ile doğrular ("relay onayladı"),
+`--wait-done` ile ilerlemeyi yazar ve görev bitince çıkar.
+
+**6. Bitiş**
+```bash
+# J3: kayıtta Ctrl-C, "[kayıt] bitti: ..." satırını bekle
+# J2: yığında Ctrl-C
+~/usv_sim_link/start_perception_sim.sh stop                                                # J1, algıyı kapat
+# PC: T1, T2, T3'te Ctrl-C
+rsync -a --info=progress2 jetson:usv_bags/ ~/usv_bags/                                     # PC
+```
+
+**7. Analiz (PC)**
+```bash
+R=$(ls -td ~/usv_bags/*corridor_tN*/ | head -1); C=~/usv_sim/parkur_corridor.json
+python3 ~/usv_sim/analysis/analyze_run.py $R --course $C              # şekiller + metrics.json
+python3 ~/usv_sim/analysis/export_run_for_paper.py $R --course $C     # makale paketi (plan sayısı vb.)
+python3 ~/usv_sim/analysis/run_metrics.py $R --name elle --course $C --table ~/usv_bags/runs/all_runs.csv
+python3 ~/usv_sim/analysis/export_ctrl.py $R                          # isteğe bağlı: kontrol zinciri teşhisi
+```
+
+Sorunlar: `/clock` gelmiyorsa PC'de ros2 daemon'u yeniden başlatın (0. adım); ssh zaman aşımı yoğun DDS trafiğinde
+geçici olabilir, tekrar deneyin. Ayrıntı ve Jetson tarafı seçenekleri: `jetson/README.md`.
 
 ## Thrust allocation: ileri/geri itki asimetrisi (yalnız sim, 2026-12-15)
 
@@ -337,16 +442,11 @@ düğümün emülasyonudur. Parkurdaki sonuç (T6) bir sonraki bölümde. Overla
 
 ## Toplu koşu: run (2026-12-19)
 
-Aynı ayarla N koşu tek komutla (PC):
-```bash
-python3 run/run.py --name field_base --n 3 --preset field   # saha ayarları
-python3 run/run.py --name best --n 3 --preset best          # T7/T8 ayarı
-python3 run/run.py --report-only --names field_base,best
-```
-Her koşu `~/usv_bags/runs/all_runs.csv`'ye sabit metriklerle bir satır ekler (başarı, kapı, gövde-duba açıklığı,
-rotaya XTE, yön hatası, pivot, süre, harita hatası, yanlış duba, hız hatası, lokalizasyon hatası, plan sıklığı).
-Rapor: grup özet tablosu, metrik kutu grafikleri, tüm rotalar, XTE/hız hatası dağılımları ve kapı başına açıklık.
-Önkoşullar ve ayrıntı: `run/README.md`.
+`run/run.py` ile aynı ayarla N koşu tek komutla (yukarıda "A) Tek komut"). Her koşu `~/usv_bags/runs/all_runs.csv`'ye
+sabit metriklerle bir satır ekler: başarı, kapı, gövde-duba açıklığı ve temas, rotaya XTE, yön hatası, pivot, süre,
+harita hatası, yanlış duba, hız hatası (hedef 0.75 m/s), lokalizasyon hatası, plan sıklığı. Rapor: grup özet tablosu,
+metrik kutu grafikleri, tüm rotalar, XTE ve hız hatası dağılımları, kapı başına açıklık. Ayrıntı: `run/README.md`.
+İlk deneme (smoke, best ayarı): SUCCEEDED, 8/8 kapı, temas yok, rotaya XTE RMS 0.83 m, en küçük gövde açıklığı 0.24 m.
 
 ## Path following: planlama düzeltmeleri (yalnız sim, 2026-12-16)
 

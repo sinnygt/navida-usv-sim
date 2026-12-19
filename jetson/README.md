@@ -16,6 +16,7 @@ Jetson'daki `ros2_ws`'e dokunmaz; sadece onu sensör sürücüleri ve ArduPilot 
 ## Temizlik (her oturumdan önce)
 
 Önceki oturumdan kalan düğümler topic'leri ikiler ve koşuyu geçersiz kılar (T4, T4b). `start_usv_sim.sh` bunları bulursa durur.
+Kısa yol: `~/usv_sim_link/run_jetson.sh cleanup` (aşağıdakilerin hepsi + doğrulama). Elle:
 ```bash
 ~/usv_sim_link/start_perception_sim.sh stop                                                        # Jetson
 pkill -KILL -f "ros2_ws/install/|.usv_sim_overlay/|alloc_overlay_node.py|/opt/ros/humble/lib/nav2_"  # Jetson
@@ -89,3 +90,9 @@ Kontrol: `ros2 topic echo /gnc/alloc_debug --once` (ilk alan: 0 A, 1 B, 2 C, 3 D
 cd ~/usv_sim && git add -A && git commit -m "..." && git push
 git -C ~/jetson/navida-usv-sim pull     # Jetson'daki kopya PC'deki ~/usv_sim'den çeker (SSHFS üzerinden)
 ```
+
+## run_jetson.sh (toplu koşu yardımcısı)
+
+PC'deki `run/run.py` bunu ssh ile çağırır; elle de kullanılabilir: `cleanup`, `container`, `perception`,
+`wait_topic TOPIC SN`, `stack KEY=VAL...`, `wait_ready SN`, `record AD GÖREV.yaml`, `stop_record`, `stop_stack`, `version`.
+Arka plan süreçlerinin logları `~/usv_bags/run_logs/`. Ayrıntı: `../run/README.md`.
