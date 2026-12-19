@@ -86,6 +86,29 @@ def jet(args, timeout=120, check=True, logf=None):
     return r.returncode, out
 
 
+def start_stack(env, name, lf):
+    """Yığını başlat. ssh bazen bağlanıp komutu hiç çalıştırmadan asılı kalıyor (2026-12-19 best_aw_r01:
+    stack.env yazılmadı, 60 s zaman aşımı). Komut tek seferlik olduğu için körlemesine tekrar edilmez:
+    her denemeye bir RUN_TOKEN eklenir, zaman aşımında Jetson'daki stack.env'de bu jeton var mı bakılır.
+    Varsa yığın başlamıştır; yoksa yeniden denenir."""
+    for attempt in range(1, 4):
+        token = f"{name}_{int(time.time())}_{attempt}"
+        try:
+            jet(f"stack {env} RUN_TOKEN={token}", timeout=45, logf=lf)
+            return
+        except Abort as e:
+            if "zaman aşımı" not in str(e):
+                raise
+            rc, out = jet(f"has_token {token}", timeout=45, check=False, logf=lf)
+            if rc == 0:
+                log("  stack: ssh cevabı gecikti ama yığın başlamış (jeton bulundu)")
+                return
+            log(f"  stack: ssh asılı kaldı, komut çalışmamış ({attempt}/3), temizleyip tekrar")
+            jet("stop_stack", timeout=60, check=False, logf=lf)   # geç başlamış bir yığın kalmasın (algı açık kalır)
+            time.sleep(5)
+    raise Abort("yığın 3 denemede başlatılamadı (ssh asılı kalıyor)")
+
+
 def ros_pc(cmd):
     return ["bash", "-c", f"source /opt/ros/humble/setup.bash && {cmd}"]
 
@@ -208,7 +231,7 @@ def run_one(a, i, seed, cdir, table):
                 timeout=a.perception_timeout + 30, logf=lf)
 
         log(f"gerçek yığın: {a.jetson_env or '(saha ayarları)'}")
-        jet(f"stack MISSION_FILE=$HOME/{mission_j} {a.jetson_env}", timeout=60, logf=lf)
+        start_stack(f"MISSION_FILE=$HOME/{mission_j} {a.jetson_env}", name, lf)
         rc, out = jet(f"wait_ready {a.stack_timeout}", timeout=a.stack_timeout + 30, logf=lf)
         log(out.splitlines()[-1] if out else "hazır")
 

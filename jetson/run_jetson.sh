@@ -7,6 +7,7 @@
 #   run_jetson.sh perception                  RT-DETR + fusion'ı arka planda başlat
 #   run_jetson.sh wait_topic TOPIC SANİYE     topic'ten bir mesaj gelene kadar bekle
 #   run_jetson.sh stack KEY=VAL ...           start_usv_sim.sh'i (SEND_MISSION=false) arka planda başlat
+#   run_jetson.sh has_token JETON              stack.env bu jetonla mı yazıldı (run.py zaman aşımı kontrolü)
 #   run_jetson.sh wait_ready SANİYE           Nav2 aktif + (ALLOC_MODE/PID_MODE varsa) tek yayıncı doğrulaması
 #   run_jetson.sh record AD GÖREV.yaml        record_run.sh'i arka planda başlat, kayıt klasörünü yaz
 #   run_jetson.sh stop_record                 kaydı Ctrl-C ile durdur (run_config kopyalanır)
@@ -88,6 +89,11 @@ case "$cmd" in
     printf '%s\n' "$@" > "$LOGD/stack.env"
     start_bg "$LOGD/stack.pid" "$LOGD/stack.log" env "$@" SEND_MISSION=false "$L/start_usv_sim.sh"
     echo "başladı (log: $LOGD/stack.log)" ;;
+
+  has_token)
+    # run.py: stack zaman aşımına düştüyse komut gerçekten çalıştı mı
+    grep -qx "RUN_TOKEN=${1:?jeton}" "$LOGD/stack.env" 2>/dev/null && { echo "jeton var"; exit 0; }
+    echo "jeton yok"; exit 1 ;;
 
   wait_ready)
     secs="${1:-150}"; ros_env
