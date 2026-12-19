@@ -178,6 +178,10 @@ def run_one(a, i, seed, cdir, table):
                    "--course", a.course, "--wind", str(a.wind), "--current", str(a.current)]
         if a.course == "sartname":
             sim_cmd += ["--course-seed", str(seed)]
+        if a.disturb > 0:
+            sim_cmd += ["--disturb", str(a.disturb), "--disturb-seed", str(i)]   # koşu başına farklı, tekrarlanabilir
+        if a.battery_v:
+            sim_cmd += ["--battery-v", str(a.battery_v)]
         if a.headless:
             sim_cmd += ["--headless"]
         sim_cmd += shlex.split(a.sim_args)
@@ -309,6 +313,9 @@ def main():
     ap.add_argument("--wind", type=float, default=0.0)
     ap.add_argument("--current", type=float, default=0.0)
     ap.add_argument("--headless", action="store_true", help="Isaac Sim penceresiz")
+    ap.add_argument("--disturb", type=float, default=0.0,
+                    help="saha seviyesi bozucu (1.0 = saha kayıtlarındaki model dışı ivme), koşu no tohum olur")
+    ap.add_argument("--battery-v", type=float, default=None, help="batarya voltajı [V] (itki (V/18.5)^2)")
     ap.add_argument("--sim-args", default="", help="usv_sim.py'ye ek argümanlar")
     ap.add_argument("--no-perception", action="store_true", help="kamera zincirini başlatma (yalnız LiDAR)")
     ap.add_argument("--sim-timeout", type=int, default=420)
@@ -347,7 +354,7 @@ def main():
 
     cfg = dict(name=a.name, started=dt.datetime.now().isoformat(timespec="seconds"), n=a.n, preset=a.preset,
                jetson_env=a.jetson_env, course=a.course, seeds=seeds, sensors=a.sensors, wind=a.wind,
-               current=a.current, headless=a.headless, sim_args=a.sim_args, pc_commit=pc_head,
+               current=a.current, disturb=a.disturb, battery_v=a.battery_v, headless=a.headless, sim_args=a.sim_args, pc_commit=pc_head,
                jetson_commit=j_head.strip())
     (cdir / "run.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False))
     log(f"grup {a.name}: {a.n} koşu, {a.course}, ayar: {a.jetson_env or 'saha'}")

@@ -42,6 +42,11 @@ parser.add_argument("--wind", type=float, default=None, help="rüzgar hızı [m/
 parser.add_argument("--wind-dir", type=float, default=40.0, help="rüzgarın estiği yön [derece]")
 parser.add_argument("--current", type=float, default=None, help="akıntı hızı [m/s]")
 parser.add_argument("--current-dir", type=float, default=90.0, help="akıntı yönü [derece]")
+parser.add_argument("--battery-v", type=float, default=None,
+                    help="batarya voltajı [V]; itki (V/18.5)^2 ile ölçeklenir (varsayılan: 18.5, ölçek 1)")
+parser.add_argument("--disturb", type=float, default=0.0,
+                    help="saha seviyesi bozucu katsayısı (1.0 = saha kayıtlarındaki model dışı ivme; 0 = kapalı)")
+parser.add_argument("--disturb-seed", type=int, default=None, help="bozucu tohumu (varsayılan: --seed)")
 parser.add_argument("--autopilot", action="store_true", help="zigzag otopilotla başla")
 parser.add_argument("--duration", type=float, default=0.0, help="saniye; 0 = pencere kapanana dek")
 parser.add_argument("--seed", type=int, default=1)
@@ -486,7 +491,9 @@ def main():
         json.dump(dict(hs=args.hs, tp=args.tp, wave_dir=args.wave_dir, seed=args.seed,
                        water_animated=not args.headless, floor_z=-0.7 * args.hs - 0.01), f)
     dyn = USVDynamics(P, waves, wind_speed=args.wind, wind_dir_deg=args.wind_dir,
-                      current_speed=args.current, current_dir_deg=args.current_dir)
+                      current_speed=args.current, current_dir_deg=args.current_dir,
+                      battery_v=args.battery_v, disturb=args.disturb,
+                      disturb_seed=args.seed if args.disturb_seed is None else args.disturb_seed)
     ctrl = Controls(args.autopilot or (args.headless and not args.ros))
     bridge = PhysxBridge(stage, USV_PATH)
     link = None
@@ -544,7 +551,8 @@ def main():
     timeline.play()
     print("[USV] Simülasyon başladı. W/S gaz, A/D dümen, P otopilot, C kamera, Boşluk dur.")
     print(f"[USV] Tekne: {args.vessel} ({P.length} m, {P.mass} kg, itki {P.thrust_fwd_max:.1f}/{P.thrust_rev_max:.1f} N ileri/geri)")
-    print(f"[USV] Deniz: Hs={args.hs} m, Tp={args.tp} s | Rüzgar {args.wind} m/s | Akıntı {args.current} m/s")
+    print(f"[USV] Deniz: Hs={args.hs} m, Tp={args.tp} s | Rüzgar {args.wind} m/s | Akıntı {args.current} m/s"
+          f" | Batarya {args.battery_v or 18.5} V (itki x{dyn.thrust_scale:.2f}) | Bozucu x{args.disturb}")
 
     while simulation_app.is_running():
         simulation_app.update()

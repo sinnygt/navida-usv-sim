@@ -181,7 +181,22 @@ class NavidaCatParams(VesselParams):
     Dubalar: üstten mercek (iki uç sivri), önden V/kadeh kesit, ~190 mm en, ~340 mm yükseklik,
     merkezleri y = ±0.40 m; iticiler dubaların kıç ucunda, omurga hizasında.
         Izz etkin = Tmax*d / 0.488 = 8.1*0.40/0.488 ≈ 6.6 kg m^2 (ek kütle dahil).
+
+    Aralık 2026 yeniden doğrulama (sysid/identify_v2.py, 6 saha kaydı, yalnız AUTO bölümleri):
+        Bu parametrelerle 20 s açık çevrim tekrar oynatmada u RMSE 0.09-0.13 m/s, ortalama hız sapması
+        kayıt başına -0.05..+0.05 m/s (dolu batarya). Serbest yeniden kestirim (leave-one-out) daha iyi
+        sonuç vermedi; itki ve sönüm katsayıları değiştirilmedi.
+        Batarya: boş bataryalı nav_plan kaydında (14.4-17.8 V) hız -0.12 m/s düşük; itki ~ (V/18.5)^2
+        ölçeklemesi bunu 0.22 -> 0.15 m/s RMSE'ye indiriyor -> USVDynamics(battery_v=...).
+        Bozucu: modelin açıklayamadığı ivme saha kayıtlarında std 0.07 m/s^2 (~1.8 N) surge,
+        0.15 rad/s^2 (~1.0 N m) yaw, korelasyon süresi ~1 s -> USVDynamics(disturb=1.0).
     """
+    battery_v_ref = 18.5                  # itki katsayılarının geçerli olduğu voltaj
+    thrust_voltage_exp = 2.0              # itki ~ (V / V_ref)^n
+    disturb_force_std = 1.8               # N, surge (gövde x), disturb=1.0 iken
+    disturb_sway_std = 1.0                # N, sway (varsayım: surge'ün ~yarısı)
+    disturb_moment_std = 1.0              # N m, yaw
+    disturb_tau = 1.0                     # s, Ornstein-Uhlenbeck korelasyon süresi
     mass = 25.0
     thruster_y = 0.40                     # CAD: duba merkez hattı
     thrust_fwd_max = 0.323 * 25.0         # 8.1 N / motor
@@ -246,8 +261,23 @@ VESSELS = {"navida": NavidaCatParams, "wamv": VesselParams}
 class USVDynamics:
     def __init__(self, params=None, waves=None,
                  wind_speed=0.0, wind_dir_deg=0.0,
-                 current_speed=0.0, current_dir_deg=0.0):
+                 current_speed=0.0, current_dir_deg=0.0,
+                 battery_v=None, disturb=0.0, disturb_seed=1):
         self.p = params or VesselParams()
+        # batarya voltajı: None -> referans voltaj (ölçek 1)
+        vref = getattr(self.p, "battery_v_ref", None)
+        if battery_v and vref:
+            self.thrust_scale = (battery_v / vref) ** getattr(self.p, "thrust_voltage_exp", 2.0)
+        else:
+            self.thrust_scale = 1.0
+        # saha seviyesinde bozucu (gövde çerçevesi surge/sway kuvveti + yaw momenti, OU süreci)
+        self.disturb = float(disturb or 0.0)
+        self._drng = np.random.default_rng(disturb_seed)
+        self._dstate = np.zeros(3)
+        self._dstd = self.disturb * np.array([getattr(self.p, "disturb_force_std", 0.0),
+                                              getattr(self.p, "disturb_sway_std", 0.0),
+                                              getattr(self.p, "disturb_moment_std", 0.0)])
+        self._dtau = getattr(self.p, "disturb_tau", 1.0)
         self.waves = waves or WaveField(hs=0.0)
         self.wind = wind_speed * np.array([np.cos(np.deg2rad(wind_dir_deg)),
                                            np.sin(np.deg2rad(wind_dir_deg)), 0.0])
@@ -313,7 +343,7 @@ class USVDynamics:
     def thrust_curve(self, cmd):
         p = self.p
         mag = np.abs(cmd) ** p.thrust_exponent
-        return np.where(cmd >= 0, p.thrust_fwd_max * mag, -p.thrust_rev_max * mag)
+        return self.thrust_scale * np.where(cmd >= 0, p.thrust_fwd_max * mag, -p.thrust_rev_max * mag)
 
     def compute_wrench(self, pos, quat_wxyz, lin_vel, ang_vel, t, cmd, dt):
         """Dünya çerçevesinde (ağırlık merkezine göre) toplam kuvvet ve tork.
@@ -401,8 +431,17 @@ class USVDynamics:
                 F += f_t
                 T += np.cross(r_thr[i], f_t)
 
+        # --- saha bozucusu (OU: d' = -d/tau + std*sqrt(2/tau)*beyaz gürültü) ---
+        f_d = np.zeros(3)
+        if self.disturb > 0.0 and dt > 0.0:
+            ad = np.exp(-dt / self._dtau)
+            self._dstate = ad * self._dstate + np.sqrt(1.0 - ad * ad) * self._dstd * self._drng.standard_normal(3)
+            f_d = self._dstate * wet_frac
+            F += R @ np.array([f_d[0], f_d[1], 0.0])
+            T += R @ np.array([0.0, 0.0, f_d[2]])
+
         th_app = thrust * submerged
-        self.last = dict(wet_frac=wet_frac, thrust=th_app,
+        self.last = dict(X_dist=float(f_d[0]), N_dist=float(f_d[2]), wet_frac=wet_frac, thrust=th_app,
                          eta_here=float(self.waves.elevation(pos[0], pos[1], t)),
                          # gövde çerçevesi, ağırlık merkezine göre (debug: /sim/debug/actuation)
                          X_thr=float(th_app.sum()), N_thr=float(-(self.thr_pts[:, 1] * th_app).sum()),
